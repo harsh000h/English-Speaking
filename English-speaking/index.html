@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f3f5ff">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>English Speaking Studio</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+  <link rel="stylesheet" href="./mobile.css">
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <main class="app">
+    <header class="top"><div class="brand"><span class="mark" aria-hidden="true">◖))</span> English <b>Speaking Studio</b></div><span class="free">FREE</span></header>
+    <section id="practice" class="view">
+      <div class="intro hero"><div class="eyebrow">SPEAKING STUDIO</div><h1>Let’s practise English</h1><p>Listen, speak and learn at your own pace.</p><div class="wave" aria-hidden="true">▂ ▅ ▃ ▇ ▄ ▆ ▂</div></div>
+      <section class="dailygoal" aria-label="Daily practice goal">
+        <div class="cardhead"><strong>Daily goal</strong><span id="goalText">0 of 5 responses</span></div>
+        <progress id="goalMeter" max="5" value="0" aria-label="Daily response goal"></progress>
+      </section>
+      <label class="field">Conversation
+        <select id="topic"><option value="daily">Daily life</option><option value="travel">Travel</option><option value="interview">Job interview</option><option value="work">Workplace</option><option value="free">Free talk</option></select>
+      </label>
+      <article class="card coach">
+        <div class="cardhead"><strong>Your coach</strong><span id="mode" class="tag">Free guided mode</span></div>
+        <p id="prompt" class="prompt" aria-live="polite"></p>
+        <div class="row"><button id="hear" class="secondary">▶ Listen</button><button id="next" class="secondary">Next question →</button></div>
+        <label class="field">Your answer<textarea id="answer" maxlength="2000" rows="3" placeholder="Speak or type your answer"></textarea></label>
+        <div class="row"><button id="mic" class="secondary">🎙 Speak</button><button id="send" class="primary">Get feedback</button></div>
+        <p id="status" class="hint" role="status">Microphone is optional.</p>
+      </article>
+      <article id="feedback" class="card feedback" hidden>
+        <strong>Gentle feedback</strong><p id="feedbackText"></p>
+        <div class="row"><button id="savePhrase" class="secondary">＋ Save phrase</button><button id="hearPhrase" class="secondary">▶ Listen</button></div>
+      </article>
+      <article class="card">
+        <div class="cardhead"><strong>Repeat after me</strong><span class="tag">Practice</span></div>
+        <p id="repeatText">I am improving my English every day.</p>
+        <div class="row"><button id="repeatHear" class="secondary">▶ Listen</button><button id="repeatMic" class="secondary">🎙 Repeat</button><button id="repeatNext" class="secondary">Next</button></div>
+        <p id="repeatStatus" class="hint" role="status"></p>
+      </article>
+    </section>
+    <section id="progress" class="view" hidden>
+      <div class="intro"><div class="eyebrow">YOUR LEARNING</div><h1>Progress</h1><p>Practice counts are saved on this device when storage is available.</p></div>
+      <div class="stats"><div class="card"><b id="turnCount">0</b><small>Responses</small></div><div class="card"><b id="repeatCount">0</b><small>Repeats</small></div><div class="card"><b id="dayCount">0</b><small>Practice days</small></div></div>
+      <article class="card"><strong>Phrase notebook</strong><p class="hint">Save phrases from feedback and review them here.</p><div id="phrases"></div></article>
+      <div class="row"><button id="export" class="secondary">Export progress</button><button id="clear" class="secondary">Clear local data</button></div>
+      <p id="dataStatus" class="hint" role="status"></p>
+    </section>
+    <section id="voices" class="view" hidden>
+      <div class="intro"><div class="eyebrow">VOICE SETTINGS</div><h1>Coach voice</h1><p>Choose a feminine English voice available on your device. Indian English is preferred when available.</p></div>
+      <article class="card">
+        <label class="field">Voice<select id="voice"></select></label>
+        <label class="field">Speech speed<select id="rate"><option value="0.75">Slow</option><option value="0.9" selected>Normal</option><option value="1.05">Fast</option></select></label>
+        <button id="preview" class="primary">▶ Preview voice</button>
+        <p id="voiceStatus" class="hint" role="status"></p>
+      </article>
+    </section>
+    <section id="settings" class="view" hidden>
+      <div class="intro"><div class="eyebrow">PREFERENCES</div><h1>Settings</h1><p>Set your practice level and learn about free use.</p></div>
+      <article class="card">
+        <label class="field">English level<select id="level"><option>Beginner</option><option selected>Intermediate</option><option>Advanced</option></select></label>
+        <button id="levelTest" class="secondary">Try a quick level check</button>
+        <p id="levelStatus" class="hint" role="status"></p><div id="levelAnswers"></div>
+      </article>
+      <article class="card">
+        <strong>Optional local AI</strong>
+        <label class="field">Coach engine<select id="engine"><option value="">Free guided practice</option></select></label>
+        <p id="engineStatus" class="hint" role="status">Guided practice works without a server or API key.</p>
+      </article>
+      <article class="card"><strong>Free mobile use</strong><p>No account, paid API or subscription is needed for guided practice. Add this page to your home screen from your browser menu after opening it online.</p><p class="hint">Speech recognition depends on your browser and may use its online service. Type your answer if the microphone is unavailable. The app does not record audio.</p></article>
+      <article class="card">
+        <strong>Install and offline access</strong>
+        <p id="offlineStatus" class="hint" role="status">Checking offline support…</p>
+        <button id="installApp" class="secondary" hidden>Install app</button>
+        <p class="hint">On iPhone, use Share and Add to Home Screen when available. On Android, use your browser’s Install app or Add to Home Screen option.</p>
+      </article>
+    </section>
+    <nav class="nav" aria-label="Main navigation">
+      <button data-view="practice" aria-current="page"><span>◉</span>Practice</button>
+      <button data-view="progress"><span>▥</span>Progress</button>
+      <button data-view="voices"><span>♫</span>Voice</button>
+      <button data-view="settings"><span>⚙</span>Settings</button>
+    </nav>
+  </main>
+</body>
+</html>

@@ -1,5 +1,5 @@
-const CACHE = 'english-speaking-studio-v2';
-const ASSETS = ['./english-speaking-coach.html', './mobile.css', './app.js', './manifest.json', './icon-192.png', './icon-512.png'];
+const CACHE = 'english-speaking-studio-v3';
+const ASSETS = ['./index.html', './english-speaking-coach.html', './mobile.css', './app.js', './manifest.json', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ASSETS)).then(() => self.skipWaiting()));
 });
@@ -18,7 +18,7 @@ self.addEventListener('fetch', event => {
     const cache = await caches.open(CACHE);
     const cached = await cache.match(event.request);
     if (cached) return cached;
-    if (event.request.mode === 'navigate') return (await cache.match(new URL('./english-speaking-coach.html', self.registration.scope).href)) || Response.error();
+    if (event.request.mode === 'navigate') return (await cache.match(new URL('./index.html', self.registration.scope).href)) || Response.error();
     return Response.error();
   }));
 });

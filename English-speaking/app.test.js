@@ -15,6 +15,8 @@ test('all topics have questions and level variants', () => {
 });
 test('feedback offers specific gentle corrections', () => {
   assert.match(gentleFeedback('I am agree with you'), /I agree/);
+  assert.match(gentleFeedback('I go to the market yesterday.'), /I went/);
+  assert.equal(practicePhrase('I go to the market yesterday.'), 'I went to the market yesterday.');
   assert.match(gentleFeedback('She go to work'), /she goes/);
   assert.match(gentleFeedback('Hello'), /detail/);
   assert.equal(practicePhrase('I am agree with you'), 'I agree with you');
@@ -27,7 +29,8 @@ test('manifest and offline assets exist', () => {
     assert.equal(png.subarray(1, 4).toString(), 'PNG');
     assert.equal(png.readUInt32BE(16) + 'x' + png.readUInt32BE(20), icon.sizes);
   }
-  for (const name of ['mobile.css', 'app.js', 'service-worker.js', 'english-speaking-coach.html']) assert.ok(fs.existsSync(file(name)));
+  for (const name of ['mobile.css', 'app.js', 'service-worker.js', 'index.html', 'english-speaking-coach.html']) assert.ok(fs.existsSync(file(name)));
+  assert.equal(manifest.start_url, './index.html');
 });
 test('browser and server scripts parse', () => {
   for (const name of ['app.js', 'server.js', 'service-worker.js']) new vm.Script(fs.readFileSync(file(name), 'utf8'));

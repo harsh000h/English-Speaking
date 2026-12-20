@@ -2,7 +2,8 @@ const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
 const files = {
-  '/': ['english-speaking-coach.html', 'text/html; charset=utf-8'],
+  '/': ['index.html', 'text/html; charset=utf-8'],
+  '/index.html': ['index.html', 'text/html; charset=utf-8'],
   '/english-speaking-coach.html': ['english-speaking-coach.html', 'text/html; charset=utf-8'],
   '/mobile.css': ['mobile.css', 'text/css; charset=utf-8'],
   '/app.js': ['app.js', 'text/javascript; charset=utf-8'],
@@ -67,5 +68,5 @@ function reply(res, status, value) {
   res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8' });
   res.end(JSON.stringify(value));
 }
-if (require.main === module) server.listen(Number(process.env.PORT) || 3000, '127.0.0.1', () => console.log('English Speaking is ready on http://localhost:' + server.address().port));
+if (require.main === module) server.listen(Number(process.env.PORT) || 3000, '127.0.0.1', () => console.log('English Speaking Studio is ready on http://localhost:' + server.address().port));
 module.exports = { server, localModels };

@@ -1,7 +1,7 @@
 {
   "name": "English Speaking Studio",
-  "short_name": "English Speaking",
-  "start_url": "./english-speaking-coach.html",
+  "short_name": "Speaking Studio",
+  "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "background_color": "#f8f9ff",

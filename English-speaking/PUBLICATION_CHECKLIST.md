@@ -1,34 +1,17 @@
-# English Speaking publication checklist
+# English Speaking Studio publication checklist
 
-## Completed in this workspace
-- Free browser mode
-- Mobile-first UI
-- Level test and speaking test
-- Voice selection and fallback voices
-- Local progress and data export/delete
-- Optional AI backend
-- PWA manifest and offline cache
-- JavaScript syntax check
-- Duplicate-ID check
-- Backend health and chat endpoint checks
-- Privacy policy draft
+## Automated checks
 
-## Launch verification and future work
-- Confirm the public project contact in the privacy policy is suitable
-- Test Chrome Android microphone permission
-- Test Samsung Internet and iOS Safari fallback behavior
-- Test an older Android phone and slow network
-- Add an Android wrapper such as Capacitor or Flutter
-- Configure app icon and splash screen
-- Configure notification permissions and reminder scheduling
-- Choose a pronunciation provider and add its server credentials
-- Add authentication/database only if cloud sync is required
-- Add public-server rate limiting and abuse monitoring
-- Run accessibility checks with large text and screen readers
-- Review AI provider terms, privacy, and regional requirements
-- Never commit API keys
+- Run `npm run check` from the app folder.
+- Confirm the hosted entry page opens Studio and the old coach link redirects to it.
+- Check the manifest, icons and offline app files after the first online visit.
 
-## Mobile test procedure
+## Manual device checks
 
-On Chrome for Android, allow microphone access, complete a speaking prompt and a repeat exercise, then deny permission and retry. On iOS Safari and Samsung Internet, check whether speech recognition is available and verify the text and audio alternatives. Record device, browser version, result and any limitations. Also test offline launch after the first visit and with large text enabled. These device checks remain unverified until performed on hardware.
+- On Android and iPhone, open the HTTPS page in the browser and check the layout with large text.
+- Try typing an answer, receiving feedback, saving a phrase and viewing progress.
+- Where speech input is available, test microphone permission and the typed alternative when permission is denied.
+- Preview an available feminine English voice. Indian English availability depends on the device.
+- Try adding the app to the home screen and reopening it offline. Speech input may need internet.
 
+These checks require real devices. Record the browser and device versions with the results.

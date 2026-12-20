@@ -19,6 +19,7 @@ const levelQuestions = {
 function gentleFeedback(answer) {
   const rules = [
     [/\bI am agree\b/i, 'Try “I agree” instead of “I am agree.”'],
+    [/\bI go\b(?=[^.!?]*\byesterday\b)/i, 'For yesterday, try “I went” instead of “I go.”'],
     [/\b(he|she) go\b/i, 'In the present simple, use “he goes” or “she goes.”'],
     [/\b(he|she) have\b/i, 'In the present simple, use “he has” or “she has.”'],
     [/\bdiscuss about\b/i, 'Try “discuss the topic” without “about.”']
@@ -31,6 +32,7 @@ function gentleFeedback(answer) {
 function practicePhrase(answer) {
   return answer
     .replace(/\bI am agree\b/gi, 'I agree')
+    .replace(/\bI go\b(?=[^.!?]*\byesterday\b)/gi, 'I went')
     .replace(/\b(he|she) go\b/gi, '$1 goes')
     .replace(/\b(he|she) have\b/gi, '$1 has')
     .replace(/\bdiscuss about\b/gi, 'discuss');
@@ -162,15 +164,15 @@ if (typeof document !== 'undefined') {
       $('preview').disabled = true;
       return;
     }
-    voices = speechSynthesis.getVoices().filter(v => /^en[-_]/i.test(v.lang));
     const feminine = /\b(neerja|aditi|raveena|priya|veena|zira|jenny|aria|samantha|karen|susan|victoria|ava|libby|sonia|natasha|tessa|sara|sarah)\b/i;
+    voices = speechSynthesis.getVoices().filter(v => /^en[-_]/i.test(v.lang) && feminine.test(v.name));
     const preferred = voices.find(v => /^en[-_]IN$/i.test(v.lang) && feminine.test(v.name)) || voices.find(v => feminine.test(v.name));
     voices.forEach(v => select.add(new Option(v.name + ' · ' + v.lang, v.voiceURI)));
     const chosen = voices.find(v => v.voiceURI === data.voice) || preferred;
     if (chosen) select.value = chosen.voiceURI;
     else select.selectedIndex = -1;
     $('preview').disabled = !chosen;
-    $('voiceStatus').textContent = chosen ? 'Selected voice: ' + chosen.name : 'No preferred feminine voice found. Choose an English voice to preview it.';
+    $('voiceStatus').textContent = chosen ? 'Selected voice: ' + chosen.name : 'No recognized feminine English voice is available on this device. You can still read the prompts.';
   }
   function speak(words) {
     if (!('speechSynthesis' in window)) return;

@@ -1,12 +1,12 @@
 # English Speaking Studio
 
-English Speaking Studio combines the mobile practice experience from English Speaking with the conversation flow and local AI integration from English Coach.
+English Speaking Studio combines mobile speaking practice and conversational coaching in one free, browser-based app.
 
 ## Free practice
 
 Open the hosted page or run the app locally. Guided mode needs no account, paid API or subscription. It provides topic questions, gentle rule based feedback and suggested follow-ups. You can type or use the browser microphone when available.
 
-The app includes repeat practice, a quick level check, voice and speed settings, progress counts and a phrase notebook. The app can cache its interface for offline use after an initial online visit. Browser speech recognition may still need internet access.
+The app includes repeat practice, a quick grammar level check, voice and speed settings, a daily response goal, progress counts and a phrase notebook. It prefers a recognized feminine Indian English voice when available. Voice availability varies by device. The app can cache its interface for offline use after an initial online visit. Browser speech recognition may still need internet access.
 
 ## Run on a computer
 
@@ -16,13 +16,13 @@ Install Node.js 18 or newer. In this folder run
 npm start
 ```
 
-Open `http://localhost:3000`. Run `npm test` for the automated checks. No dependencies need to be installed.
+Open `http://localhost:3000`. Run `npm run check` for the automated checks. No dependencies need to be installed.
 
 ## Optional local AI
 
 Start Ollama on the same computer and download a local model. In Settings, select the model under Coach engine. The coach can give feedback and ask a follow-up based on the conversation. The app excludes models identified as cloud models from the selector.
 
-On a static GitHub Pages site, the app uses free guided mode. Local AI requires the Node server and Ollama on the same computer. A phone can use the hosted guided mode directly in its browser.
+On a static GitHub Pages site, the app uses free guided mode. Local AI requires the Node server and Ollama on the same computer. A phone can use the hosted guided mode directly in its browser. Guided feedback uses a small set of grammar rules and does not provide pronunciation scoring.
 
 ## Mobile installation
 
@@ -34,7 +34,7 @@ Progress, preferences and saved phrases use browser storage. Export or clear the
 
 ## Publishing
 
-The files use relative paths for GitHub Pages. Publish this folder as the app directory and keep the manifest, icons, stylesheet, script and service worker together. Increase the service worker cache version when changing the app shell.
+The main page is `index.html`. The older `english-speaking-coach.html` link redirects to it for existing bookmarks. Files use relative paths for GitHub Pages. Keep the manifest, icons, stylesheet, script and service worker together. Increase the service worker cache version when changing the app shell.
 
 ## License
 
