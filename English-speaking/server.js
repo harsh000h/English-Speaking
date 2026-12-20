@@ -7,6 +7,7 @@ const files = {
   '/english-speaking-coach.html': ['english-speaking-coach.html', 'text/html; charset=utf-8'],
   '/mobile.css': ['mobile.css', 'text/css; charset=utf-8'],
   '/app.js': ['app.js', 'text/javascript; charset=utf-8'],
+  '/lessons.js': ['lessons.js', 'text/javascript; charset=utf-8'],
   '/service-worker.js': ['service-worker.js', 'text/javascript; charset=utf-8'],
   '/manifest.json': ['manifest.json', 'application/manifest+json'],
   '/icon-192.png': ['icon-192.png', 'image/png'],

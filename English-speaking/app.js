@@ -1,3 +1,8 @@
+const lessonCatalog = typeof module !== 'undefined' && module.exports ? require('./lessons').speakingLessons : speakingLessons;
+function lessonTurn(lesson, index) {
+  const turn = lesson?.turns[index];
+  return turn ? { prompt: turn[0], hint: turn[1], example: turn[2] } : null;
+}
 const questionBank = {
   daily: ['What did you do today?', 'What do you usually do in the morning?', 'What are your plans for tomorrow?'],
   travel: ['Where would you like to travel, and why?', 'How would you ask for directions?', 'What would you say when checking into a hotel?'],
@@ -126,12 +131,16 @@ function guidedFollowup(answer, topic) {
     free: 'What makes that interesting to you?'
   }[topic] || 'Could you give me an example?';
 }
-if (typeof module !== 'undefined' && module.exports) module.exports = { questionBank, levelQuestions, vocabulary, buildDailyPlan, weekDays, correctionExample, gentleFeedback, practicePhrase, guidedFollowup };
+if (typeof module !== 'undefined' && module.exports) module.exports = { lessonCatalog, lessonTurn, questionBank, levelQuestions, vocabulary, buildDailyPlan, weekDays, correctionExample, gentleFeedback, practicePhrase, guidedFollowup };
 
 if (typeof document !== 'undefined') {
   const $ = id => document.getElementById(id);
+  function scrollToElement(element, block = 'center') {
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    element.scrollIntoView({ block, behavior: reduced ? 'auto' : 'smooth' });
+  }
   const key = 'english-speaking-mobile-v1';
-  const defaults = () => ({ turns: 0, repeats: 0, days: [], daily: {}, phrases: [], level: 'Intermediate', voice: '', rate: '0.9', topic: 'daily', confidence: true, plan: { day: '', steps: [] }, reviewed: [] });
+  const defaults = () => ({ turns: 0, repeats: 0, days: [], daily: {}, phrases: [], level: 'Intermediate', voice: '', rate: '0.9', topic: 'daily', confidence: true, plan: { day: '', steps: [] }, reviewed: [], completedLessons: [] });
   function dayKey(date = new Date()) {
     return [date.getFullYear(), String(date.getMonth() + 1).padStart(2, '0'), String(date.getDate()).padStart(2, '0')].join('-');
   }
@@ -160,6 +169,9 @@ if (typeof document !== 'undefined') {
         data.plan = { day: stored.plan.day, steps: stored.plan.steps.filter(s => ['listen', 'speak', 'words', 'repeat'].includes(s)) };
       }
       if (Array.isArray(stored.reviewed)) data.reviewed = stored.reviewed.filter(w => typeof w === 'string').slice(-200);
+      if (Array.isArray(stored.completedLessons)) {
+        data.completedLessons = [...new Set(stored.completedLessons.filter(id => lessonCatalog.some(lesson => lesson.id === id)))];
+      }
     }
   } catch {}
   function persist() {
@@ -197,6 +209,36 @@ if (typeof document !== 'undefined') {
   }
   let current = 0, repeat = 0, lastPhrase = '', voices = [], recognition = null, active = false, discard = false;
   let engine = '', dialogue = [], suggestedQuestion = '';
+  let activeLesson = null, lessonIndex = 0, lessonAnswered = false;
+  function renderLessonChoices() {
+    const select = $('lessonSelect');
+    select.replaceChildren();
+    lessonCatalog.filter(lesson => lesson.topic === data.topic).forEach(lesson => {
+      select.add(new Option(lesson.title + (data.completedLessons.includes(lesson.id) ? ' · completed' : ''), lesson.id));
+    });
+  }
+  function resetLesson(message = '') {
+    activeLesson = null; lessonIndex = 0; lessonAnswered = false;
+    $('lessonHelp').hidden = true; $('lessonHelp').open = false;
+    $('endLesson').hidden = true; $('startLesson').disabled = false; $('lessonSelect').disabled = false;
+    $('mode').textContent = engine ? 'Local AI' : 'Free guided mode';
+    $('lessonStatus').textContent = message;
+    $('next').disabled = false; $('send').disabled = false;
+    renderLessonChoices();
+  }
+  function showLessonTurn() {
+    const turn = lessonTurn(activeLesson, lessonIndex);
+    if (!turn) return;
+    lessonAnswered = false;
+    showQuestion(turn.prompt);
+    $('mode').textContent = 'Role-play · ' + (lessonIndex + 1) + ' of ' + activeLesson.turns.length;
+    $('lessonStatus').textContent = activeLesson.setting + ' Turn ' + (lessonIndex + 1) + ' of ' + activeLesson.turns.length + '.';
+    $('lessonHint').textContent = turn.hint;
+    $('lessonExample').textContent = 'Example · ' + turn.example;
+    $('lessonHelp').hidden = false; $('lessonHelp').open = false;
+    $('next').disabled = true; $('send').disabled = false;
+    $('next').textContent = lessonIndex + 1 === activeLesson.turns.length ? 'Finish role-play' : 'Next role-play turn →';
+  }
   async function loadEngines() {
     if (!['localhost', '127.0.0.1'].includes(location.hostname)) {
       $('engineStatus').textContent = 'This web demo uses free guided feedback. Local AI is available when running the app on a computer with Ollama.';
@@ -265,6 +307,7 @@ if (typeof document !== 'undefined') {
     while (practiced.has(dateString(cursor)) && streak < 200) { streak++; cursor.setDate(cursor.getDate() - 1); }
     $('streakText').textContent = streak + ' day streak';
     $('reviewCount').textContent = data.reviewed.length + (data.reviewed.length === 1 ? ' different word' : ' different words') + ' answered correctly.';
+    $('lessonCount').textContent = data.completedLessons.length + ' of ' + lessonCatalog.length + ' different role-plays completed.';
     const list = $('phrases');
     list.replaceChildren();
     if (!data.phrases.length) list.textContent = 'No saved phrases yet.';
@@ -303,7 +346,7 @@ if (typeof document !== 'undefined') {
       const button = document.createElement('button');
       button.className = 'secondary'; button.textContent = choice;
       button.onclick = () => {
-        if (choice !== word) { $('wordStatus').textContent = 'Try again. The example above can help.'; return; }
+        if (choice !== word) { $('wordStatus').textContent = 'Try again using the meaning as a clue.'; return; }
         const id = data.topic + ':' + word;
         if (!data.reviewed.includes(id)) { data.reviewed.push(id); persist(); }
         $('wordTitle').textContent = word;
@@ -394,12 +437,13 @@ if (typeof document !== 'undefined') {
     document.querySelectorAll('[data-view]').forEach(b => b.removeAttribute('aria-current'));
     button.setAttribute('aria-current', 'page');
     window.scrollTo(0, 0);
+    $(button.dataset.view + 'Heading').focus({ preventScroll: true });
   });
   function selectTopic(topic) {
     stopRecognition();
     if (data.topic !== topic) {
       data.topic = topic; data.plan = { day: dayKey(), steps: [] };
-      wordIndex = 0; persist(); renderWord(); renderPlan();
+      resetLesson(); wordIndex = 0; persist(); renderWord(); renderPlan();
     }
     $('topic').value = data.topic;
   }
@@ -409,21 +453,48 @@ if (typeof document !== 'undefined') {
   document.querySelectorAll('[data-step]').forEach(button => button.onclick = () => {
     const step = button.dataset.step;
     if (step === 'listen') {
+      if (activeLesson) resetLesson('Role-play ended. You can start it again any time.');
       current = 0; dialogue = [];
       showQuestion(buildDailyPlan(data.level, data.topic, dayKey()).question);
       completeStep('listen');
-      $('prompt').scrollIntoView({ block: 'center', behavior: 'smooth' });
+      scrollToElement($('prompt'));
       $('status').textContent = 'Read the prompt or tap Listen when you are ready.';
     } else if (step === 'speak') {
-      $('answer').scrollIntoView({ block: 'center', behavior: 'smooth' }); $('answer').focus({ preventScroll: true });
+      scrollToElement($('answer')); $('answer').focus({ preventScroll: true });
     } else {
-      $(step === 'words' ? 'wordCard' : 'repeatCard').scrollIntoView({ block: 'center', behavior: 'smooth' });
+      scrollToElement($(step === 'words' ? 'wordCard' : 'repeatCard'));
     }
   });
-  $('next').onclick = () => { stopRecognition(); current++; showQuestion(suggestedQuestion); };
+  $('startLesson').onclick = () => {
+    const lesson = lessonCatalog.find(item => item.id === $('lessonSelect').value && item.topic === data.topic);
+    if (!lesson) return;
+    stopRecognition(); activeLesson = lesson; lessonIndex = 0; current = 0; dialogue = [];
+    $('startLesson').disabled = true; $('lessonSelect').disabled = true; $('endLesson').hidden = false;
+    showLessonTurn(); $('prompt').focus({ preventScroll: true });
+    $('prompt').scrollIntoView({ block: 'center', behavior: 'auto' });
+  };
+  $('endLesson').onclick = () => {
+    stopRecognition(); resetLesson('Role-play ended. You can start it again any time.');
+    current = 0; dialogue = []; showQuestion(); $('startLesson').focus();
+  };
+  $('next').onclick = () => {
+    stopRecognition();
+    if (activeLesson) {
+      if (!lessonAnswered) return;
+      if (lessonIndex + 1 < activeLesson.turns.length) {
+        lessonIndex++; showLessonTurn(); $('prompt').focus({ preventScroll: true }); return;
+      }
+      const finished = activeLesson;
+      if (!data.completedLessons.includes(finished.id)) data.completedLessons.push(finished.id);
+      persist(); renderProgress(); resetLesson('Completed · ' + finished.title + '. Well done!');
+      current = 0; dialogue = []; showQuestion(); $('lessonStatus').focus(); return;
+    }
+    current++; showQuestion(suggestedQuestion);
+  };
   $('hear').onclick = () => speak($('prompt').textContent);
   $('mic').onclick = () => listen('answer', 'status');
   $('send').onclick = async () => {
+    if (activeLesson && lessonAnswered) return;
     const answer = $('answer').value.trim();
     if (!answer) { $('status').textContent = 'Speak or type an answer first.'; return; }
     stopRecognition();
@@ -431,7 +502,7 @@ if (typeof document !== 'undefined') {
     let followup = current % 2 === 0 ? guidedFollowup(answer, $('topic').value) : '';
     let fallback = false;
     if (engine) {
-      for (const id of ['send', 'topic', 'next', 'engine', 'level', 'levelTest', 'answer', 'mic']) $(id).disabled = true;
+      for (const id of ['send', 'topic', 'next', 'engine', 'level', 'levelTest', 'answer', 'mic', 'startLesson', 'endLesson']) $(id).disabled = true;
       $('status').textContent = 'Local AI is preparing feedback…';
       try {
         const response = await fetch('./api/coach', {
@@ -444,7 +515,10 @@ if (typeof document !== 'undefined') {
         feedback = result.feedback;
         followup = result.reply;
       } catch { fallback = true; }
-      finally { for (const id of ['send', 'topic', 'next', 'engine', 'level', 'levelTest', 'answer', 'mic']) $(id).disabled = false; }
+      finally {
+        for (const id of ['send', 'topic', 'next', 'engine', 'level', 'levelTest', 'answer', 'mic', 'startLesson', 'endLesson']) $(id).disabled = false;
+        $('startLesson').disabled = Boolean(activeLesson);
+      }
     }
     $('feedbackText').textContent = feedback;
     if (!data.confidence) $('feedbackText').textContent = feedback.replace(/^Good effort\. /, '').replace(/^Thank you for sharing\. /, '');
@@ -453,8 +527,11 @@ if (typeof document !== 'undefined') {
     $('correctionExample').textContent = example ? 'Try this version · ' + example : '';
     dialogue.push({ role: 'user', content: answer });
     dialogue = dialogue.slice(-12);
-    suggestedQuestion = followup;
-    $('next').textContent = followup ? 'Continue conversation →' : 'Next question →';
+    suggestedQuestion = activeLesson ? '' : followup;
+    if (activeLesson) {
+      lessonAnswered = true; $('next').disabled = false; $('send').disabled = true;
+      $('next').textContent = lessonIndex + 1 === activeLesson.turns.length ? 'Finish role-play' : 'Next role-play turn →';
+    } else $('next').textContent = followup ? 'Continue conversation →' : 'Next question →';
     lastPhrase = practicePhrase(answer);
     $('feedback').hidden = false;
     $('savePhrase').disabled = data.phrases.includes(lastPhrase);
@@ -462,7 +539,7 @@ if (typeof document !== 'undefined') {
     record('turns');
     completeStep('speak');
     $('status').textContent = fallback ? 'Local AI was unavailable. Guided feedback is ready.' : 'Feedback is ready. Try the next question when you like.';
-    $('feedback').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    scrollToElement($('feedback'), 'nearest');
   };
   $('savePhrase').onclick = () => {
     if (!lastPhrase || data.phrases.includes(lastPhrase) || data.phrases.length >= 200) return;
@@ -489,7 +566,7 @@ if (typeof document !== 'undefined') {
   $('rate').onchange = () => { data.rate = $('rate').value; persist(); };
   $('preview').onclick = () => speak('Hello, welcome. Shall we practise a little English together?');
   $('level').value = data.level;
-  $('level').onchange = () => { data.level = $('level').value; current = 0; dialogue = []; persist(); renderPlan(); showQuestion(); };
+  $('level').onchange = () => { if (activeLesson) resetLesson('Role-play ended after changing level.'); data.level = $('level').value; current = 0; dialogue = []; persist(); renderPlan(); showQuestion(); };
   $('levelTest').onclick = () => {
     const questions = [
       ['She go to work every day.', 'She goes to work every day.'],
@@ -531,13 +608,13 @@ if (typeof document !== 'undefined') {
     } catch {}
     $('level').value = data.level; $('rate').value = data.rate;
     $('confidence').checked = data.confidence; $('topic').value = data.topic;
-    wordIndex = 0; renderWord(); renderPlan(); current = 0; dialogue = []; showQuestion();
+    wordIndex = 0; resetLesson(); renderWord(); renderPlan(); current = 0; dialogue = []; showQuestion();
     $('levelAnswers').replaceChildren(); $('levelStatus').textContent = '';
     loadVoices(); renderProgress(); $('dataStatus').textContent = 'Local data cleared.';
   };
   if ('speechSynthesis' in window) speechSynthesis.addEventListener('voiceschanged', loadVoices);
   $('topic').value = data.topic;
-  loadVoices(); showQuestion(buildDailyPlan(data.level, data.topic, dayKey()).question);
+  loadVoices(); renderLessonChoices(); showQuestion(buildDailyPlan(data.level, data.topic, dayKey()).question);
   showRepeat(); renderWord(); renderPlan(); renderProgress(); loadEngines();
   let installPrompt = null;
   window.addEventListener('beforeinstallprompt', event => {

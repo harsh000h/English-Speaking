@@ -15,10 +15,23 @@
 }
 * { box-sizing: border-box; }
 body { margin: 0; min-width: 300px; }
+html { scroll-padding: 16px 0 calc(85px + env(safe-area-inset-bottom)); }
+.skipLink {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 10;
+  padding: 10px 14px;
+  border-radius: 10px;
+  color: #fff;
+  background: #35258e;
+  transform: translateY(-160%);
+}
+.skipLink:focus { transform: translateY(0); }
 button, select, textarea { font: inherit; }
 button { cursor: pointer; }
 button:disabled { opacity: .55; cursor: default; }
-button:focus-visible, select:focus-visible, textarea:focus-visible {
+button:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus-visible, a:focus-visible, [tabindex="-1"]:focus-visible {
   outline: 3px solid #8a7df5;
   outline-offset: 3px;
 }
@@ -150,7 +163,10 @@ button {
   background: var(--surface);
   box-shadow: var(--shadow);
 }
-.cardhead strong, .card > strong, .dailygoal strong { font-size: 17px; letter-spacing: -.03em; }
+h2 { margin: 0; font-size: 17px; line-height: 1.35; letter-spacing: -.03em; }
+.cardhead { flex-wrap: wrap; }
+.lessonPicker { border-color: #cfc8fa; }
+summary { min-height: 44px; padding: 10px 0; color: var(--accent-dark); cursor: pointer; font-weight: 650; }
 .coach { border-color: #cfc8fa; box-shadow: 0 8px 24px #5646d810; }
 .prompt { margin: 15px 0; color: #30276c; font-size: clamp(19px, 2vw, 23px); font-weight: 680; line-height: 1.38; }
 .hint { font-size: 13px; line-height: 1.5; }
@@ -265,8 +281,18 @@ progress::-moz-progress-bar { background: var(--accent); border-radius: 10px; }
 }
 @media (max-width: 350px) {
   .app { padding-right: 12px; padding-left: 12px; }
+  .top { flex-wrap: wrap; gap: 5px; padding: 10px 0; }
   .heroArt { width: 22%; }
   .planSteps { grid-template-columns: 1fr; }
+}
+@media (prefers-contrast: more) {
+  :root { --line: #a8b1c4; --muted: #39445a; }
+  .card, .dailygoal, button, select, textarea { border-width: 2px; }
+}
+@media (forced-colors: active) {
+  .hero, .card, .dailygoal, .nav button[aria-current] { border: 1px solid CanvasText; }
+  .hero, .hero h1, .hero p, .hero .eyebrow { color: CanvasText; }
+  .nav button[aria-current] { outline: 2px solid Highlight; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; }

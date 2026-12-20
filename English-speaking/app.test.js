@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
-const { questionBank, levelQuestions, vocabulary, buildDailyPlan, weekDays, correctionExample, gentleFeedback, practicePhrase, guidedFollowup } = require('./app');
+const { lessonCatalog, lessonTurn, questionBank, levelQuestions, vocabulary, buildDailyPlan, weekDays, correctionExample, gentleFeedback, practicePhrase, guidedFollowup } = require('./app');
 const { server, localModels } = require('./server');
 const file = name => path.join(__dirname, name);
 test('all topics have questions and level variants', () => {
@@ -66,6 +66,32 @@ test('page controls have unique IDs and scripts refer to existing controls', () 
   assert.equal(new Set(ids).size, ids.length);
   const script = fs.readFileSync(file('app.js'), 'utf8');
   for (const match of script.matchAll(/\$\('([^']+)'\)/g)) assert.ok(ids.includes(match[1]), match[1]);
+});
+test('role-play lessons cover every topic with complete turns', () => {
+  assert.equal(new Set(lessonCatalog.map(lesson => lesson.id)).size, lessonCatalog.length);
+  for (const topic of Object.keys(questionBank)) {
+    const lessons = lessonCatalog.filter(lesson => lesson.topic === topic);
+    assert.ok(lessons.length >= 2, topic);
+    for (const lesson of lessons) {
+      assert.equal(lesson.turns.length, 3);
+      for (let i = 0; i < lesson.turns.length; i++) {
+        const turn = lessonTurn(lesson, i);
+        assert.ok(turn.prompt && turn.hint && turn.example);
+      }
+      assert.equal(lessonTurn(lesson, 3), null);
+    }
+  }
+  assert.equal(lessonTurn(null, 0), null);
+});
+test('navigation headings and lesson assets are available', () => {
+  const html = fs.readFileSync(file('index.html'), 'utf8');
+  for (const view of ['practice', 'progress', 'voices', 'settings']) {
+    assert.ok(html.includes('aria-controls="' + view + '"'));
+    assert.ok(html.includes('id="' + view + 'Heading"'));
+  }
+  assert.ok(html.includes('href="#workspace"'));
+  assert.ok(html.includes('src="./lessons.js"'));
+  assert.ok(fs.readFileSync(file('service-worker.js'), 'utf8').includes('./lessons.js'));
 });
 test('only local models are listed', () => {
   assert.deepEqual(localModels([{ name: 'llama3.2:3b' }, { name: 'example:cloud' }, { name: 'remote', remote_host: 'example' }, null]), ['llama3.2:3b']);

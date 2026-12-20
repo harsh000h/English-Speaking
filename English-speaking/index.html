@@ -9,9 +9,11 @@
   <link rel="manifest" href="./manifest.json">
   <link rel="apple-touch-icon" href="./icon-192.png">
   <link rel="stylesheet" href="./mobile.css">
+  <script src="./lessons.js" defer></script>
   <script src="./app.js" defer></script>
 </head>
 <body>
+  <a class="skipLink" href="#workspace">Skip to practice workspace</a>
   <svg class="iconSprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
     <symbol id="i-wave" viewBox="0 0 24 24"><path d="M3 10v4m4-8v12m5-16v20m5-16v12m4-8v4"/></symbol>
     <symbol id="i-practice" viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H7a3 3 0 0 0-3 3zM4 18a3 3 0 0 1 3-3h13M8 7h8m-8 4h5"/></symbol>
@@ -19,14 +21,14 @@
     <symbol id="i-voice" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zm12-1a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></symbol>
     <symbol id="i-settings" viewBox="0 0 24 24"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zM9.7 3h4.6l.6 2.3 2 .9 2.1-1.2 2.3 4-1.8 1.6v2.8l1.8 1.6-2.3 4-2.1-1.2-2 .9-.6 2.3H9.7l-.6-2.3-2-.9L5 19l-2.3-4 1.8-1.6v-2.8L2.7 9 5 5l2.1 1.2 2-.9z"/></symbol>
   </svg>
-  <main class="app">
+  <main class="app" id="workspace" tabindex="-1">
     <header class="top">
       <div class="brand"><span class="mark" aria-hidden="true"><svg><use href="#i-wave"/></svg></span><span>English <b>Speaking Studio</b></span></div>
       <span class="free"><span class="freeDot"></span> Free learning</span>
     </header>
-    <section id="practice" class="view">
+    <section id="practice" class="view" aria-labelledby="practiceHeading">
       <div class="intro hero">
-        <div class="heroCopy"><div class="eyebrow"><span class="liveDot"></span> SPEAKING PRACTICE</div><h1>Let’s practise English</h1><p>Listen, speak and learn at your own pace.</p></div>
+        <div class="heroCopy"><div class="eyebrow"><span class="liveDot"></span> SPEAKING PRACTICE</div><h1 id="practiceHeading" tabindex="-1">Let’s practise English</h1><p>Listen, speak and learn at your own pace.</p></div>
         <svg class="heroArt" viewBox="0 0 240 170" aria-hidden="true">
           <defs>
             <linearGradient id="orbFill" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#9587ff"/><stop offset=".55" stop-color="#6357e8"/><stop offset="1" stop-color="#39c7c5"/></linearGradient>
@@ -43,11 +45,11 @@
       <div class="practiceGrid">
       <div class="practiceAside">
       <section class="dailygoal" aria-label="Daily practice goal">
-        <div class="cardhead"><strong>Daily goal</strong><span id="goalText">0 of 5 responses</span></div>
+        <div class="cardhead"><h2>Daily goal</h2><span id="goalText">0 of 5 responses</span></div>
         <progress id="goalMeter" max="5" value="0" aria-label="Daily response goal"></progress>
       </section>
       <article class="card plan">
-        <div class="cardhead"><strong>Today’s 10-minute plan</strong><span class="tag">Free lesson</span></div>
+        <div class="cardhead"><h2>Today’s 10-minute plan</h2><span class="tag">Free lesson</span></div>
         <p id="planSummary" class="hint" role="status"></p>
         <progress id="planMeter" max="4" value="0" aria-label="Daily lesson activities"></progress>
         <div class="planSteps">
@@ -62,21 +64,35 @@
       <label class="field">Conversation
         <select id="topic"><option value="daily">Daily life</option><option value="travel">Travel</option><option value="interview">Job interview</option><option value="work">Workplace</option><option value="free">Free talk</option></select>
       </label>
+      <article class="card lessonPicker">
+        <div class="cardhead"><h2>Real-life role-play</h2><span class="tag">3 turns</span></div>
+        <p class="hint">Practise a conversation for your selected topic. Speak or type each reply.</p>
+        <label class="field">Choose a lesson<select id="lessonSelect"></select></label>
+        <div class="row">
+          <button id="startLesson" class="primary">Start role-play</button>
+          <button id="endLesson" class="secondary" hidden>End role-play</button>
+        </div>
+        <p id="lessonStatus" class="hint" role="status" tabindex="-1"></p>
+      </article>
       <article class="card coach">
-        <div class="cardhead"><strong>Your coach</strong><span id="mode" class="tag">Free guided mode</span></div>
-        <p id="prompt" class="prompt" aria-live="polite"></p>
+        <div class="cardhead"><h2>Your coach</h2><span id="mode" class="tag">Free guided mode</span></div>
+        <p id="prompt" class="prompt" aria-live="polite" tabindex="-1"></p>
+        <details id="lessonHelp" hidden>
+          <summary>Show a hint and example</summary>
+          <p id="lessonHint"></p><p id="lessonExample" class="example"></p>
+        </details>
         <div class="row"><button id="hear" class="secondary">▶ Listen</button><button id="next" class="secondary">Next question →</button></div>
-        <label class="field">Your answer<textarea id="answer" maxlength="2000" rows="3" placeholder="Speak or type your answer"></textarea></label>
+        <label class="field">Your answer<textarea id="answer" aria-describedby="prompt status" maxlength="2000" rows="3" placeholder="Speak or type your answer"></textarea></label>
         <div class="row"><button id="mic" class="secondary">🎙 Speak</button><button id="send" class="primary">Get feedback</button></div>
         <p id="status" class="hint" role="status">Microphone is optional.</p>
       </article>
       <article id="feedback" class="card feedback" hidden>
-        <strong>Gentle feedback</strong><p id="feedbackText"></p>
+        <h2>Gentle feedback</h2><p id="feedbackText"></p>
         <p id="correctionExample" class="example" hidden></p>
         <div class="row"><button id="savePhrase" class="secondary">＋ Save phrase</button><button id="hearPhrase" class="secondary">▶ Listen</button></div>
       </article>
       <article id="wordCard" class="card">
-        <div class="cardhead"><strong>Word practice</strong><span id="wordPosition" class="tag"></span></div>
+        <div class="cardhead"><h2>Word practice</h2><span id="wordPosition" class="tag"></span></div>
         <p id="wordTitle" class="prompt"></p><p id="wordExample" class="example"></p>
         <p class="hint">Choose the word that matches the meaning.</p>
         <p id="wordMeaning"></p><div id="wordAnswers" class="row"></div>
@@ -84,7 +100,7 @@
         <div class="row"><button id="wordHear" class="secondary">▶ Listen</button><button id="wordNext" class="secondary">Next word</button></div>
       </article>
       <article id="repeatCard" class="card">
-        <div class="cardhead"><strong>Repeat after me</strong><span class="tag">Practice</span></div>
+        <div class="cardhead"><h2>Repeat after me</h2><span class="tag">Practice</span></div>
         <p id="repeatText">I am improving my English every day.</p>
         <div class="row"><button id="repeatHear" class="secondary">▶ Listen</button><button id="repeatMic" class="secondary">🎙 Repeat</button><button id="repeatNext" class="secondary">Next</button></div>
         <p id="repeatStatus" class="hint" role="status"></p>
@@ -93,20 +109,21 @@
       </div>
       </div>
     </section>
-    <section id="progress" class="view" hidden>
-      <div class="intro"><div class="eyebrow">YOUR LEARNING</div><h1>Progress</h1><p>Practice counts are saved on this device when storage is available.</p></div>
+    <section id="progress" class="view" aria-labelledby="progressHeading" hidden>
+      <div class="intro"><div class="eyebrow">YOUR LEARNING</div><h1 id="progressHeading" tabindex="-1">Progress</h1><p>Practice counts are saved on this device when storage is available.</p></div>
       <div class="stats"><div class="card"><b id="turnCount">0</b><small>Responses</small></div><div class="card"><b id="repeatCount">0</b><small>Repeats</small></div><div class="card"><b id="dayCount">0</b><small>Practice days</small></div></div>
       <article class="card">
-        <div class="cardhead"><strong>Last 7 days</strong><span id="streakText" class="tag"></span></div>
+        <div class="cardhead"><h2>Last 7 days</h2><span id="streakText" class="tag"></span></div>
         <p id="weekSummary" class="hint"></p><div id="weeklyBars" class="weeklyBars"></div>
       </article>
-      <article class="card"><strong>Vocabulary reviewed</strong><p id="reviewCount" class="hint"></p></article>
-      <article class="card"><strong>Phrase notebook</strong><p class="hint">Save phrases from feedback and review them here.</p><div id="phrases"></div></article>
+      <article class="card"><h2>Vocabulary reviewed</h2><p id="reviewCount" class="hint"></p></article>
+      <article class="card"><h2>Role-plays completed</h2><p id="lessonCount" class="hint"></p></article>
+      <article class="card"><h2>Phrase notebook</h2><p class="hint">Save phrases from feedback and review them here.</p><div id="phrases"></div></article>
       <div class="row"><button id="export" class="secondary">Export progress</button><button id="clear" class="secondary">Clear local data</button></div>
       <p id="dataStatus" class="hint" role="status"></p>
     </section>
-    <section id="voices" class="view" hidden>
-      <div class="intro"><div class="eyebrow">VOICE SETTINGS</div><h1>Coach voice</h1><p>Choose a feminine English voice available on your device. Indian English is preferred when available.</p></div>
+    <section id="voices" class="view" aria-labelledby="voicesHeading" hidden>
+      <div class="intro"><div class="eyebrow">VOICE SETTINGS</div><h1 id="voicesHeading" tabindex="-1">Coach voice</h1><p>Choose a feminine English voice available on your device. Indian English is preferred when available.</p></div>
       <article class="card">
         <label class="field">Voice<select id="voice"></select></label>
         <label class="field">Speech speed<select id="rate"><option value="0.75">Slow</option><option value="0.9" selected>Normal</option><option value="1.05">Fast</option></select></label>
@@ -114,26 +131,26 @@
         <p id="voiceStatus" class="hint" role="status"></p>
       </article>
     </section>
-    <section id="settings" class="view" hidden>
-      <div class="intro"><div class="eyebrow">PREFERENCES</div><h1>Settings</h1><p>Set your practice level and learn about free use.</p></div>
+    <section id="settings" class="view" aria-labelledby="settingsHeading" hidden>
+      <div class="intro"><div class="eyebrow">PREFERENCES</div><h1 id="settingsHeading" tabindex="-1">Settings</h1><p>Set your practice level and learn about free use.</p></div>
       <article class="card">
         <label class="field">English level<select id="level"><option>Beginner</option><option selected>Intermediate</option><option>Advanced</option></select></label>
         <button id="levelTest" class="secondary">Try a quick level check</button>
         <p id="levelStatus" class="hint" role="status"></p><div id="levelAnswers"></div>
       </article>
       <article class="card">
-        <strong>Confidence mode</strong>
+        <h2>Confidence mode</h2>
         <label class="toggle"><input id="confidence" type="checkbox" checked> Use encouraging feedback</label>
         <p class="hint">Practise at your own pace. Corrections appear after you submit your answer.</p>
       </article>
       <article class="card">
-        <strong>Optional local AI</strong>
+        <h2>Optional local AI</h2>
         <label class="field">Coach engine<select id="engine"><option value="">Free guided practice</option></select></label>
         <p id="engineStatus" class="hint" role="status">Guided practice works without a server or API key.</p>
       </article>
-      <article class="card"><strong>Free mobile use</strong><p>No account, paid API or subscription is needed for guided practice. Add this page to your home screen from your browser menu after opening it online.</p><p class="hint">Speech recognition depends on your browser and may use its online service. Type your answer if the microphone is unavailable. The app does not record audio.</p></article>
+      <article class="card"><h2>Free mobile use</h2><p>No account, paid API or subscription is needed for guided practice. Add this page to your home screen from your browser menu after opening it online.</p><p class="hint">Speech recognition depends on your browser and may use its online service. Type your answer if the microphone is unavailable. The app does not record audio.</p></article>
       <article class="card">
-        <strong>Install and offline access</strong>
+        <h2>Install and offline access</h2>
         <p id="offlineStatus" class="hint" role="status">Checking offline support…</p>
         <button id="installApp" class="secondary" hidden>Install app</button>
         <p class="hint">On iPhone, use Share and Add to Home Screen when available. On Android, use your browser’s Install app or Add to Home Screen option.</p>
@@ -141,10 +158,10 @@
     </section>
     <nav class="nav" aria-label="Main navigation">
       <div class="navLabel" aria-hidden="true">Workspace</div>
-      <button data-view="practice" aria-current="page"><svg aria-hidden="true"><use href="#i-practice"/></svg>Practice</button>
-      <button data-view="progress"><svg aria-hidden="true"><use href="#i-progress"/></svg>Progress</button>
-      <button data-view="voices"><svg aria-hidden="true"><use href="#i-voice"/></svg>Voice</button>
-      <button data-view="settings"><svg aria-hidden="true"><use href="#i-settings"/></svg>Settings</button>
+      <button data-view="practice" aria-controls="practice" aria-current="page"><svg aria-hidden="true"><use href="#i-practice"/></svg>Practice</button>
+      <button data-view="progress" aria-controls="progress"><svg aria-hidden="true"><use href="#i-progress"/></svg>Progress</button>
+      <button data-view="voices" aria-controls="voices"><svg aria-hidden="true"><use href="#i-voice"/></svg>Voice</button>
+      <button data-view="settings" aria-controls="settings"><svg aria-hidden="true"><use href="#i-settings"/></svg>Settings</button>
       <div class="navNote" aria-hidden="true">Free learning · No account needed</div>
     </nav>
   </main>

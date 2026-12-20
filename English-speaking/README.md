@@ -10,6 +10,8 @@ The app includes repeat practice, a quick grammar level check, voice and speed s
 
 Today’s plan uses your selected topic and level for reading or listening, speaking or typing, vocabulary practice and repeating a phrase. Word quizzes include example sentences after a correct answer. Progress shows responses over the last seven days and a practice streak. Confidence mode keeps feedback encouraging.
 
+Real-life role-plays offer three guided turns with optional hints and example replies. Choose a conversation topic to see its lessons. Completed role-plays are counted in Progress.
+
 ## Free access commitment
 
 Keep core lessons available to everyone without payment, accounts, paid APIs or subscriptions. Prefer browser features and locally stored progress. Any optional local AI requires the learner’s own computer and model. Hosted guided feedback uses a limited set of grammar rules.
@@ -41,6 +43,8 @@ Progress, preferences and saved phrases use browser storage. Export or clear the
 ## Publishing
 
 The main page is `index.html`. The older `english-speaking-coach.html` link redirects to it for existing bookmarks. Files use relative paths for GitHub Pages. Keep the manifest, icons, stylesheet, script and service worker together. Increase the service worker cache version when changing the app shell.
+
+See [MOBILE_TESTING.md](MOBILE_TESTING.md) for device and accessibility checks.
 
 ## License
 
