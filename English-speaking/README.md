@@ -8,6 +8,12 @@ Open the hosted page or run the app locally. Guided mode needs no account, paid 
 
 The app includes repeat practice, a quick grammar level check, voice and speed settings, a daily response goal, progress counts and a phrase notebook. It prefers a recognized feminine Indian English voice when available. Voice availability varies by device. The app can cache its interface for offline use after an initial online visit. Browser speech recognition may still need internet access.
 
+Today’s plan uses your selected topic and level for reading or listening, speaking or typing, vocabulary practice and repeating a phrase. Word quizzes include example sentences after a correct answer. Progress shows responses over the last seven days and a practice streak. Confidence mode keeps feedback encouraging.
+
+## Free access commitment
+
+Keep core lessons available to everyone without payment, accounts, paid APIs or subscriptions. Prefer browser features and locally stored progress. Any optional local AI requires the learner’s own computer and model. Hosted guided feedback uses a limited set of grammar rules.
+
 ## Run on a computer
 
 Install Node.js 18 or newer. In this folder run

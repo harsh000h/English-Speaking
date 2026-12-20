@@ -20,6 +20,17 @@
         <div class="cardhead"><strong>Daily goal</strong><span id="goalText">0 of 5 responses</span></div>
         <progress id="goalMeter" max="5" value="0" aria-label="Daily response goal"></progress>
       </section>
+      <article class="card plan">
+        <div class="cardhead"><strong>Today’s 10-minute plan</strong><span class="tag">Free lesson</span></div>
+        <p id="planSummary" class="hint" role="status"></p>
+        <progress id="planMeter" max="4" value="0" aria-label="Daily lesson activities"></progress>
+        <div class="planSteps">
+          <button class="secondary" data-step="listen">1 · Read or listen <small>2 min</small></button>
+          <button class="secondary" data-step="speak">2 · Speak or type <small>4 min</small></button>
+          <button class="secondary" data-step="words">3 · Word practice <small>2 min</small></button>
+          <button class="secondary" data-step="repeat">4 · Repeat a phrase <small>2 min</small></button>
+        </div>
+      </article>
       <label class="field">Conversation
         <select id="topic"><option value="daily">Daily life</option><option value="travel">Travel</option><option value="interview">Job interview</option><option value="work">Workplace</option><option value="free">Free talk</option></select>
       </label>
@@ -33,18 +44,33 @@
       </article>
       <article id="feedback" class="card feedback" hidden>
         <strong>Gentle feedback</strong><p id="feedbackText"></p>
+        <p id="correctionExample" class="example" hidden></p>
         <div class="row"><button id="savePhrase" class="secondary">＋ Save phrase</button><button id="hearPhrase" class="secondary">▶ Listen</button></div>
       </article>
-      <article class="card">
+      <article id="wordCard" class="card">
+        <div class="cardhead"><strong>Word practice</strong><span id="wordPosition" class="tag"></span></div>
+        <p id="wordTitle" class="prompt"></p><p id="wordExample" class="example"></p>
+        <p class="hint">Choose the word that matches the meaning.</p>
+        <p id="wordMeaning"></p><div id="wordAnswers" class="row"></div>
+        <p id="wordStatus" class="hint" role="status"></p>
+        <div class="row"><button id="wordHear" class="secondary">▶ Listen</button><button id="wordNext" class="secondary">Next word</button></div>
+      </article>
+      <article id="repeatCard" class="card">
         <div class="cardhead"><strong>Repeat after me</strong><span class="tag">Practice</span></div>
         <p id="repeatText">I am improving my English every day.</p>
         <div class="row"><button id="repeatHear" class="secondary">▶ Listen</button><button id="repeatMic" class="secondary">🎙 Repeat</button><button id="repeatNext" class="secondary">Next</button></div>
         <p id="repeatStatus" class="hint" role="status"></p>
+        <button id="repeatDone" class="secondary">Mark practised</button>
       </article>
     </section>
     <section id="progress" class="view" hidden>
       <div class="intro"><div class="eyebrow">YOUR LEARNING</div><h1>Progress</h1><p>Practice counts are saved on this device when storage is available.</p></div>
       <div class="stats"><div class="card"><b id="turnCount">0</b><small>Responses</small></div><div class="card"><b id="repeatCount">0</b><small>Repeats</small></div><div class="card"><b id="dayCount">0</b><small>Practice days</small></div></div>
+      <article class="card">
+        <div class="cardhead"><strong>Last 7 days</strong><span id="streakText" class="tag"></span></div>
+        <p id="weekSummary" class="hint"></p><div id="weeklyBars" class="weeklyBars"></div>
+      </article>
+      <article class="card"><strong>Vocabulary reviewed</strong><p id="reviewCount" class="hint"></p></article>
       <article class="card"><strong>Phrase notebook</strong><p class="hint">Save phrases from feedback and review them here.</p><div id="phrases"></div></article>
       <div class="row"><button id="export" class="secondary">Export progress</button><button id="clear" class="secondary">Clear local data</button></div>
       <p id="dataStatus" class="hint" role="status"></p>
@@ -64,6 +90,11 @@
         <label class="field">English level<select id="level"><option>Beginner</option><option selected>Intermediate</option><option>Advanced</option></select></label>
         <button id="levelTest" class="secondary">Try a quick level check</button>
         <p id="levelStatus" class="hint" role="status"></p><div id="levelAnswers"></div>
+      </article>
+      <article class="card">
+        <strong>Confidence mode</strong>
+        <label class="toggle"><input id="confidence" type="checkbox" checked> Use encouraging feedback</label>
+        <p class="hint">Practise at your own pace. Corrections appear after you submit your answer.</p>
       </article>
       <article class="card">
         <strong>Optional local AI</strong>

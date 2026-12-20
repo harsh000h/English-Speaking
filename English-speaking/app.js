@@ -16,13 +16,87 @@ const levelQuestions = {
     work: 'How do you prioritize competing deadlines?', free: 'What opinion have you changed recently, and why?'
   }
 };
+const vocabulary = {
+  daily: [
+    ['routine', 'Something you do regularly', 'My morning routine starts at seven.'],
+    ['prepare', 'To get ready', 'I prepare lunch before work.'],
+    ['relax', 'To rest and feel calm', 'I relax by listening to music.']
+  ],
+  travel: [
+    ['destination', 'The place you are going to', 'Our destination is the station.'],
+    ['departure', 'The act or time of leaving', 'The departure is at nine.'],
+    ['reservation', 'An arrangement to keep a place for you', 'I have a reservation at the hotel.']
+  ],
+  interview: [
+    ['strength', 'A skill or quality you do well', 'My strength is working with a team.'],
+    ['experience', 'Knowledge gained by doing something', 'I have experience helping customers.'],
+    ['achievement', 'Something important you have accomplished', 'Finishing the course was an achievement.']
+  ],
+  work: [
+    ['deadline', 'The latest time to finish something', 'We meet the deadline on Friday.'],
+    ['colleague', 'A person you work with', 'I asked a colleague for help.'],
+    ['priority', 'Something that needs attention first', 'Finishing the report is my priority.']
+  ],
+  free: [
+    ['curious', 'Wanting to know or learn more', 'I am curious about science.'],
+    ['enjoy', 'To take pleasure in something', 'I enjoy reading in the evening.'],
+    ['describe', 'To say what something is like', 'Can you describe your favourite place?']
+  ]
+};
+const levelExtras = {
+  Beginner: {
+    daily: ['What time do you wake up?', 'What do you like to eat?'],
+    travel: ['How do you get to the station?', 'Where is your hotel?'],
+    interview: ['What is your name and what do you do?', 'What job would you like?'],
+    work: ['Who do you work or study with?', 'What do you do first in the morning?'],
+    free: ['What is your favourite hobby?', 'What do you do on weekends?']
+  },
+  Advanced: {
+    daily: ['How do you balance work and rest?', 'What habit would you change, and why?'],
+    travel: ['How would you plan a trip on a tight budget?', 'What makes a journey memorable?'],
+    interview: ['How have you responded to critical feedback?', 'How would you explain a career change?'],
+    work: ['How would you resolve a disagreement on a team?', 'Describe how you would evaluate a project.'],
+    free: ['How has technology changed your hobbies?', 'What are the benefits of learning a new skill?']
+  }
+};
+function buildDailyPlan(level, topic, day) {
+  const selected = Object.hasOwn(questionBank, topic) ? topic : 'daily';
+  const prompts = questionBank[selected];
+  const index = Math.abs(Number(day.replace(/-/g, '')) || 0) % prompts.length;
+  const levelPrompts = levelQuestions[level]?.[selected]
+    ? [levelQuestions[level][selected], ...levelExtras[level][selected]] : prompts;
+  return {
+    topic: selected,
+    question: levelPrompts[index],
+    words: vocabulary[selected]
+  };
+}
+function weekDays(today) {
+  const days = [];
+  const date = new Date(today + 'T12:00:00');
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(date);
+    d.setDate(d.getDate() - i);
+    days.push([d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-'));
+  }
+  return days;
+}
+function correctionExample(answer) {
+  const corrected = practicePhrase(answer);
+  return corrected !== answer ? corrected : '';
+}
 function gentleFeedback(answer) {
   const rules = [
     [/\bI am agree\b/i, 'Try “I agree” instead of “I am agree.”'],
     [/\bI go\b(?=[^.!?]*\byesterday\b)/i, 'For yesterday, try “I went” instead of “I go.”'],
     [/\b(he|she) go\b/i, 'In the present simple, use “he goes” or “she goes.”'],
     [/\b(he|she) have\b/i, 'In the present simple, use “he has” or “she has.”'],
-    [/\bdiscuss about\b/i, 'Try “discuss the topic” without “about.”']
+    [/\bdiscuss about\b/i, 'Try “discuss the topic” without “about.”'],
+    [/\bI am (go|come|work)\b/i, 'Use the -ing form for an action happening now, such as “I am working.”'],
+    [/\b(he|she) is (work|go|come)\b/i, 'For an action happening now, try “she is working” or “he is going.”'],
+    [/\bmore better\b/i, 'Use “better” on its own. It already expresses a comparison.'],
+    [/\bpeople is\b/i, 'Use “people are” because “people” is plural.'],
+    [/\bI have (\d+|one|two|three) years old\b/i, 'Use “I am” when you talk about your age.']
   ];
   const match = rules.find(([pattern]) => pattern.test(answer));
   if (match) return 'Good effort. ' + match[1];
@@ -35,6 +109,11 @@ function practicePhrase(answer) {
     .replace(/\bI go\b(?=[^.!?]*\byesterday\b)/gi, 'I went')
     .replace(/\b(he|she) go\b/gi, '$1 goes')
     .replace(/\b(he|she) have\b/gi, '$1 has')
+    .replace(/\bI am (go|come|work)\b/gi, (_, verb) => 'I am ' + (verb.toLowerCase() === 'come' ? 'coming' : verb.toLowerCase() + 'ing'))
+    .replace(/\b(he|she) is (work|go|come)\b/gi, (_, person, verb) => person + ' is ' + (verb.toLowerCase() === 'come' ? 'coming' : verb.toLowerCase() + 'ing'))
+    .replace(/\bmore better\b/gi, 'better')
+    .replace(/\b(people) is\b/gi, (_, people) => people + ' are')
+    .replace(/\bI have ((?:\d+|one|two|three) years old)\b/gi, 'I am $1')
     .replace(/\bdiscuss about\b/gi, 'discuss');
 }
 function guidedFollowup(answer, topic) {
@@ -47,12 +126,12 @@ function guidedFollowup(answer, topic) {
     free: 'What makes that interesting to you?'
   }[topic] || 'Could you give me an example?';
 }
-if (typeof module !== 'undefined' && module.exports) module.exports = { questionBank, levelQuestions, gentleFeedback, practicePhrase, guidedFollowup };
+if (typeof module !== 'undefined' && module.exports) module.exports = { questionBank, levelQuestions, vocabulary, buildDailyPlan, weekDays, correctionExample, gentleFeedback, practicePhrase, guidedFollowup };
 
 if (typeof document !== 'undefined') {
   const $ = id => document.getElementById(id);
   const key = 'english-speaking-mobile-v1';
-  const defaults = () => ({ turns: 0, repeats: 0, days: [], daily: {}, phrases: [], level: 'Intermediate', voice: '', rate: '0.9' });
+  const defaults = () => ({ turns: 0, repeats: 0, days: [], daily: {}, phrases: [], level: 'Intermediate', voice: '', rate: '0.9', topic: 'daily', confidence: true, plan: { day: '', steps: [] }, reviewed: [] });
   function dayKey(date = new Date()) {
     return [date.getFullYear(), String(date.getMonth() + 1).padStart(2, '0'), String(date.getDate()).padStart(2, '0')].join('-');
   }
@@ -75,10 +154,34 @@ if (typeof document !== 'undefined') {
       if (['Beginner', 'Intermediate', 'Advanced'].includes(stored.level)) data.level = stored.level;
       if (typeof stored.voice === 'string') data.voice = stored.voice;
       if (['0.75', '0.9', '1.05'].includes(stored.rate)) data.rate = stored.rate;
+      if (Object.hasOwn(questionBank, stored.topic)) data.topic = stored.topic;
+      if (typeof stored.confidence === 'boolean') data.confidence = stored.confidence;
+      if (stored.plan && typeof stored.plan.day === 'string' && Array.isArray(stored.plan.steps)) {
+        data.plan = { day: stored.plan.day, steps: stored.plan.steps.filter(s => ['listen', 'speak', 'words', 'repeat'].includes(s)) };
+      }
+      if (Array.isArray(stored.reviewed)) data.reviewed = stored.reviewed.filter(w => typeof w === 'string').slice(-200);
     }
   } catch {}
   function persist() {
     try { localStorage.setItem(key, JSON.stringify(data)); return true; } catch { return false; }
+  }
+  function ensurePlan() {
+    if (data.plan.day !== dayKey()) data.plan = { day: dayKey(), steps: [] };
+  }
+  function completeStep(step) {
+    ensurePlan();
+    if (!data.plan.steps.includes(step)) data.plan.steps.push(step);
+    persist();
+    renderPlan();
+  }
+  function renderPlan() {
+    ensurePlan();
+    $('planSummary').textContent = data.plan.steps.length + ' of 4 activities completed · ' + data.level;
+    $('planMeter').value = data.plan.steps.length;
+    document.querySelectorAll('[data-step]').forEach(button => {
+      button.classList.toggle('done', data.plan.steps.includes(button.dataset.step));
+      button.setAttribute('aria-label', button.textContent.trim() + (data.plan.steps.includes(button.dataset.step) ? ', completed' : ''));
+    });
   }
   function record(kind) {
     data[kind]++;
@@ -127,6 +230,7 @@ if (typeof document !== 'undefined') {
   function showRepeat() {
     $('repeatText').textContent = repeats[repeat % repeats.length];
     $('repeatStatus').textContent = '';
+    $('repeatDone').disabled = false;
   }
   function renderProgress() {
     const today = data.daily[dayKey()] || 0;
@@ -135,6 +239,32 @@ if (typeof document !== 'undefined') {
     $('turnCount').textContent = data.turns;
     $('repeatCount').textContent = data.repeats;
     $('dayCount').textContent = data.days.length;
+    const days = weekDays(dayKey());
+    const total = days.reduce((sum, day) => sum + (data.daily[day] || 0), 0);
+    $('weekSummary').textContent = total + (total === 1 ? ' response' : ' responses') + ' in the last 7 days.';
+    const bars = $('weeklyBars');
+    bars.replaceChildren();
+    const max = Math.max(5, ...days.map(day => data.daily[day] || 0));
+    days.forEach(day => {
+      const count = data.daily[day] || 0;
+      const row = document.createElement('div');
+      row.className = 'weekRow';
+      const label = document.createElement('span');
+      label.textContent = new Date(day + 'T12:00:00').toLocaleDateString(undefined, { weekday: 'short' });
+      const bar = document.createElement('progress');
+      bar.max = max; bar.value = count;
+      bar.setAttribute('aria-label', day + ': ' + count + ' responses');
+      const value = document.createElement('span'); value.textContent = count;
+      row.append(label, bar, value); bars.append(row);
+    });
+    const practiced = new Set(data.days);
+    const cursor = new Date(dayKey() + 'T12:00:00');
+    const dateString = d => [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-');
+    if (!practiced.has(dateString(cursor))) cursor.setDate(cursor.getDate() - 1);
+    let streak = 0;
+    while (practiced.has(dateString(cursor)) && streak < 200) { streak++; cursor.setDate(cursor.getDate() - 1); }
+    $('streakText').textContent = streak + ' day streak';
+    $('reviewCount').textContent = data.reviewed.length + (data.reviewed.length === 1 ? ' different word' : ' different words') + ' answered correctly.';
     const list = $('phrases');
     list.replaceChildren();
     if (!data.phrases.length) list.textContent = 'No saved phrases yet.';
@@ -153,6 +283,37 @@ if (typeof document !== 'undefined') {
       remove.onclick = () => { data.phrases.splice(i, 1); persist(); renderProgress(); };
       item.append(text, listen, remove);
       list.append(item);
+    });
+  }
+  let wordIndex = 0;
+  function renderWord() {
+    const words = vocabulary[data.topic] || vocabulary.daily;
+    const [word, meaning, example] = words[wordIndex % words.length];
+    $('wordPosition').textContent = (wordIndex % words.length + 1) + ' of ' + words.length;
+    $('wordTitle').textContent = 'Choose the matching word';
+    $('wordExample').textContent = 'Choose an answer to see an example.';
+    $('wordHear').disabled = true;
+    $('wordMeaning').textContent = meaning;
+    $('wordStatus').textContent = '';
+    const answers = $('wordAnswers');
+    answers.replaceChildren();
+    const offset = (wordIndex + 1) % words.length;
+    const choices = words.slice(offset).concat(words.slice(0, offset));
+    choices.forEach(([choice]) => {
+      const button = document.createElement('button');
+      button.className = 'secondary'; button.textContent = choice;
+      button.onclick = () => {
+        if (choice !== word) { $('wordStatus').textContent = 'Try again. The example above can help.'; return; }
+        const id = data.topic + ':' + word;
+        if (!data.reviewed.includes(id)) { data.reviewed.push(id); persist(); }
+        $('wordTitle').textContent = word;
+        $('wordExample').textContent = example;
+        $('wordHear').disabled = false;
+        $('wordStatus').textContent = 'Correct. Try using “' + word + '” in your next answer.';
+        completeStep('words'); renderProgress();
+        for (const b of answers.children) b.disabled = true;
+      };
+      answers.append(button);
     });
   }
   function loadVoices() {
@@ -211,6 +372,8 @@ if (typeof document !== 'undefined') {
       if (!words) return;
       if (repeatMode) {
         record('repeats');
+        completeStep('repeat');
+        $('repeatDone').disabled = true;
         $(status).textContent = 'Heard “' + words + '”. Compare it with the sentence and try again.';
       } else {
         $(target).value = ($(target).value + ' ' + words).trim().slice(0, 2000);
@@ -232,7 +395,31 @@ if (typeof document !== 'undefined') {
     button.setAttribute('aria-current', 'page');
     window.scrollTo(0, 0);
   });
-  $('topic').onchange = () => { stopRecognition(); current = 0; dialogue = []; showQuestion(); };
+  function selectTopic(topic) {
+    stopRecognition();
+    if (data.topic !== topic) {
+      data.topic = topic; data.plan = { day: dayKey(), steps: [] };
+      wordIndex = 0; persist(); renderWord(); renderPlan();
+    }
+    $('topic').value = data.topic;
+  }
+  $('topic').onchange = () => {
+    selectTopic($('topic').value); current = 0; dialogue = []; showQuestion();
+  };
+  document.querySelectorAll('[data-step]').forEach(button => button.onclick = () => {
+    const step = button.dataset.step;
+    if (step === 'listen') {
+      current = 0; dialogue = [];
+      showQuestion(buildDailyPlan(data.level, data.topic, dayKey()).question);
+      completeStep('listen');
+      $('prompt').scrollIntoView({ block: 'center', behavior: 'smooth' });
+      $('status').textContent = 'Read the prompt or tap Listen when you are ready.';
+    } else if (step === 'speak') {
+      $('answer').scrollIntoView({ block: 'center', behavior: 'smooth' }); $('answer').focus({ preventScroll: true });
+    } else {
+      $(step === 'words' ? 'wordCard' : 'repeatCard').scrollIntoView({ block: 'center', behavior: 'smooth' });
+    }
+  });
   $('next').onclick = () => { stopRecognition(); current++; showQuestion(suggestedQuestion); };
   $('hear').onclick = () => speak($('prompt').textContent);
   $('mic').onclick = () => listen('answer', 'status');
@@ -260,6 +447,10 @@ if (typeof document !== 'undefined') {
       finally { for (const id of ['send', 'topic', 'next', 'engine', 'level', 'levelTest', 'answer', 'mic']) $(id).disabled = false; }
     }
     $('feedbackText').textContent = feedback;
+    if (!data.confidence) $('feedbackText').textContent = feedback.replace(/^Good effort\. /, '').replace(/^Thank you for sharing\. /, '');
+    const example = correctionExample(answer);
+    $('correctionExample').hidden = !example;
+    $('correctionExample').textContent = example ? 'Try this version · ' + example : '';
     dialogue.push({ role: 'user', content: answer });
     dialogue = dialogue.slice(-12);
     suggestedQuestion = followup;
@@ -269,6 +460,7 @@ if (typeof document !== 'undefined') {
     $('savePhrase').disabled = data.phrases.includes(lastPhrase);
     $('savePhrase').textContent = $('savePhrase').disabled ? '✓ Saved' : '＋ Save phrase';
     record('turns');
+    completeStep('speak');
     $('status').textContent = fallback ? 'Local AI was unavailable. Guided feedback is ready.' : 'Feedback is ready. Try the next question when you like.';
     $('feedback').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   };
@@ -284,12 +476,20 @@ if (typeof document !== 'undefined') {
   $('repeatHear').onclick = () => speak($('repeatText').textContent);
   $('repeatNext').onclick = () => { stopRecognition(); repeat++; showRepeat(); };
   $('repeatMic').onclick = () => listen('', 'repeatStatus', true);
+  $('repeatDone').onclick = () => {
+    record('repeats'); completeStep('repeat'); $('repeatDone').disabled = true;
+    $('repeatStatus').textContent = 'Repeat practice recorded.';
+  };
+  $('wordNext').onclick = () => { wordIndex = (wordIndex + 1) % vocabulary[data.topic].length; renderWord(); };
+  $('wordHear').onclick = () => speak(vocabulary[data.topic][wordIndex][2]);
+  $('confidence').checked = data.confidence;
+  $('confidence').onchange = () => { data.confidence = $('confidence').checked; persist(); };
   $('voice').onchange = () => { data.voice = $('voice').value; persist(); $('preview').disabled = !$('voice').value; $('voiceStatus').textContent = 'Selected voice: ' + ($('voice').selectedOptions[0]?.textContent || 'none'); };
   $('rate').value = data.rate;
   $('rate').onchange = () => { data.rate = $('rate').value; persist(); };
   $('preview').onclick = () => speak('Hello, welcome. Shall we practise a little English together?');
   $('level').value = data.level;
-  $('level').onchange = () => { data.level = $('level').value; current = 0; dialogue = []; persist(); showQuestion(); };
+  $('level').onchange = () => { data.level = $('level').value; current = 0; dialogue = []; persist(); renderPlan(); showQuestion(); };
   $('levelTest').onclick = () => {
     const questions = [
       ['She go to work every day.', 'She goes to work every day.'],
@@ -303,7 +503,7 @@ if (typeof document !== 'undefined') {
       if (index === questions.length) {
         const level = score === 3 ? 'Advanced' : score === 2 ? 'Intermediate' : 'Beginner';
         $('levelStatus').textContent = 'Suggested starting level: ' + level + '. You can change it above.';
-        $('level').value = data.level = level; persist(); return;
+        $('level').value = data.level = level; persist(); renderPlan(); return;
       }
       $('levelStatus').textContent = 'Question ' + (index + 1) + ' of 3. Choose the correct sentence.';
       questions[index].forEach((answer, i) => {
@@ -330,11 +530,15 @@ if (typeof document !== 'undefined') {
       persist();
     } catch {}
     $('level').value = data.level; $('rate').value = data.rate;
+    $('confidence').checked = data.confidence; $('topic').value = data.topic;
+    wordIndex = 0; renderWord(); renderPlan(); current = 0; dialogue = []; showQuestion();
     $('levelAnswers').replaceChildren(); $('levelStatus').textContent = '';
     loadVoices(); renderProgress(); $('dataStatus').textContent = 'Local data cleared.';
   };
   if ('speechSynthesis' in window) speechSynthesis.addEventListener('voiceschanged', loadVoices);
-  loadVoices(); showQuestion(); showRepeat(); renderProgress(); loadEngines();
+  $('topic').value = data.topic;
+  loadVoices(); showQuestion(buildDailyPlan(data.level, data.topic, dayKey()).question);
+  showRepeat(); renderWord(); renderPlan(); renderProgress(); loadEngines();
   let installPrompt = null;
   window.addEventListener('beforeinstallprompt', event => {
     event.preventDefault(); installPrompt = event; $('installApp').hidden = false;
@@ -353,6 +557,7 @@ if (typeof document !== 'undefined') {
   window.addEventListener('online', showConnection);
   window.addEventListener('offline', showConnection);
   window.addEventListener('focus', renderProgress);
+  window.addEventListener('focus', renderPlan);
   showConnection();
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {
     navigator.serviceWorker.register('./service-worker.js').then(() => navigator.serviceWorker.ready)

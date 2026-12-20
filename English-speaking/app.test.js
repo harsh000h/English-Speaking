@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
-const { questionBank, levelQuestions, gentleFeedback, practicePhrase, guidedFollowup } = require('./app');
+const { questionBank, levelQuestions, vocabulary, buildDailyPlan, weekDays, correctionExample, gentleFeedback, practicePhrase, guidedFollowup } = require('./app');
 const { server, localModels } = require('./server');
 const file = name => path.join(__dirname, name);
 test('all topics have questions and level variants', () => {
@@ -38,6 +38,34 @@ test('browser and server scripts parse', () => {
 test('guided follow-ups respond to short answers', () => {
   assert.match(guidedFollowup('Yes', 'daily'), /more/);
   assert.match(guidedFollowup('I want to visit Japan next year', 'travel'), /trip/);
+});
+test('daily plans use the selected topic and provide vocabulary', () => {
+  for (const topic of Object.keys(questionBank)) {
+    const plan = buildDailyPlan('Beginner', topic, '2026-12-20');
+    assert.equal(plan.topic, topic);
+    assert.ok(plan.question);
+    assert.equal(plan.words, vocabulary[topic]);
+    assert.equal(new Set(plan.words.map(w => w[0])).size, 3);
+    assert.ok(plan.words.every(w => w.length === 3));
+  }
+  assert.equal(buildDailyPlan('Advanced', 'unknown', '2026-12-20').topic, 'daily');
+});
+test('weekly view includes the last seven local dates across a month boundary', () => {
+  assert.deepEqual(weekDays('2027-01-02'), ['2026-12-27', '2026-12-28', '2026-12-29', '2026-12-30', '2026-12-31', '2027-01-01', '2027-01-02']);
+});
+test('corrections include a usable example when a rule matches', () => {
+  assert.equal(correctionExample('She is work today.'), 'She is working today.');
+  assert.equal(correctionExample('I enjoy reading.'), '');
+  assert.match(gentleFeedback('I have 20 years old.'), /I am/);
+  assert.equal(practicePhrase('I have 20 years old.'), 'I am 20 years old.');
+  assert.equal(practicePhrase('People is kind.'), 'People are kind.');
+});
+test('page controls have unique IDs and scripts refer to existing controls', () => {
+  const html = fs.readFileSync(file('index.html'), 'utf8');
+  const ids = Array.from(html.matchAll(/\bid="([^"]+)"/g), m => m[1]);
+  assert.equal(new Set(ids).size, ids.length);
+  const script = fs.readFileSync(file('app.js'), 'utf8');
+  for (const match of script.matchAll(/\$\('([^']+)'\)/g)) assert.ok(ids.includes(match[1]), match[1]);
 });
 test('only local models are listed', () => {
   assert.deepEqual(localModels([{ name: 'llama3.2:3b' }, { name: 'example:cloud' }, { name: 'remote', remote_host: 'example' }, null]), ['llama3.2:3b']);
