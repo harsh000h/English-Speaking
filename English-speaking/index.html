@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#f3f5ff">
+  <meta name="theme-color" content="#f5f6fb">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <title>English Speaking Studio</title>
   <link rel="manifest" href="./manifest.json">
@@ -12,10 +12,36 @@
   <script src="./app.js" defer></script>
 </head>
 <body>
+  <svg class="iconSprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-wave" viewBox="0 0 24 24"><path d="M3 10v4m4-8v12m5-16v20m5-16v12m4-8v4"/></symbol>
+    <symbol id="i-practice" viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H7a3 3 0 0 0-3 3zM4 18a3 3 0 0 1 3-3h13M8 7h8m-8 4h5"/></symbol>
+    <symbol id="i-progress" viewBox="0 0 24 24"><path d="M4 20h16M7 16v-5m5 5V5m5 11V8"/></symbol>
+    <symbol id="i-voice" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zm12-1a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zM9.7 3h4.6l.6 2.3 2 .9 2.1-1.2 2.3 4-1.8 1.6v2.8l1.8 1.6-2.3 4-2.1-1.2-2 .9-.6 2.3H9.7l-.6-2.3-2-.9L5 19l-2.3-4 1.8-1.6v-2.8L2.7 9 5 5l2.1 1.2 2-.9z"/></symbol>
+  </svg>
   <main class="app">
-    <header class="top"><div class="brand"><span class="mark" aria-hidden="true">◖))</span> English <b>Speaking Studio</b></div><span class="free">FREE</span></header>
+    <header class="top">
+      <div class="brand"><span class="mark" aria-hidden="true"><svg><use href="#i-wave"/></svg></span><span>English <b>Speaking Studio</b></span></div>
+      <span class="free"><span class="freeDot"></span> Free learning</span>
+    </header>
     <section id="practice" class="view">
-      <div class="intro hero"><div class="eyebrow">SPEAKING STUDIO</div><h1>Let’s practise English</h1><p>Listen, speak and learn at your own pace.</p><div class="wave" aria-hidden="true">▂ ▅ ▃ ▇ ▄ ▆ ▂</div></div>
+      <div class="intro hero">
+        <div class="heroCopy"><div class="eyebrow"><span class="liveDot"></span> SPEAKING PRACTICE</div><h1>Let’s practise English</h1><p>Listen, speak and learn at your own pace.</p></div>
+        <svg class="heroArt" viewBox="0 0 240 170" aria-hidden="true">
+          <defs>
+            <linearGradient id="orbFill" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#9587ff"/><stop offset=".55" stop-color="#6357e8"/><stop offset="1" stop-color="#39c7c5"/></linearGradient>
+            <linearGradient id="barFill" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#9dece8"/></linearGradient>
+          </defs>
+          <g fill="none" stroke="#a89cff" opacity=".4"><ellipse cx="120" cy="85" rx="108" ry="52" transform="rotate(-22 120 85)"/><ellipse cx="120" cy="85" rx="105" ry="62" transform="rotate(24 120 85)"/><circle cx="120" cy="85" r="74" stroke-dasharray="2 5"/></g>
+          <circle cx="120" cy="85" r="57" fill="url(#orbFill)"/>
+          <g fill="none" stroke="#fff" opacity=".18"><ellipse cx="120" cy="85" rx="43" ry="57"/><ellipse cx="120" cy="85" rx="22" ry="57"/><ellipse cx="120" cy="85" rx="57" ry="24"/><ellipse cx="120" cy="85" rx="57" ry="43"/></g>
+          <g fill="url(#barFill)"><rect x="82" y="77" width="5" height="16" rx="2.5"/><rect x="92" y="66" width="5" height="38" rx="2.5"/><rect x="102" y="72" width="5" height="26" rx="2.5"/><rect x="112" y="56" width="5" height="58" rx="2.5"/><rect x="122" y="63" width="5" height="44" rx="2.5"/><rect x="132" y="70" width="5" height="30" rx="2.5"/><rect x="142" y="65" width="5" height="40" rx="2.5"/><rect x="152" y="78" width="5" height="14" rx="2.5"/></g>
+          <circle cx="33" cy="66" r="4" fill="#a9a0ff"/><circle cx="207" cy="102" r="3" fill="#72e1d5"/>
+          <path d="M181 28v10m-5-5h10M53 126v8m-4-4h8" stroke="#c4bbff" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="practiceGrid">
+      <div class="practiceAside">
       <section class="dailygoal" aria-label="Daily practice goal">
         <div class="cardhead"><strong>Daily goal</strong><span id="goalText">0 of 5 responses</span></div>
         <progress id="goalMeter" max="5" value="0" aria-label="Daily response goal"></progress>
@@ -31,6 +57,8 @@
           <button class="secondary" data-step="repeat">4 · Repeat a phrase <small>2 min</small></button>
         </div>
       </article>
+      </div>
+      <div class="practiceMain">
       <label class="field">Conversation
         <select id="topic"><option value="daily">Daily life</option><option value="travel">Travel</option><option value="interview">Job interview</option><option value="work">Workplace</option><option value="free">Free talk</option></select>
       </label>
@@ -62,6 +90,8 @@
         <p id="repeatStatus" class="hint" role="status"></p>
         <button id="repeatDone" class="secondary">Mark practised</button>
       </article>
+      </div>
+      </div>
     </section>
     <section id="progress" class="view" hidden>
       <div class="intro"><div class="eyebrow">YOUR LEARNING</div><h1>Progress</h1><p>Practice counts are saved on this device when storage is available.</p></div>
@@ -110,10 +140,12 @@
       </article>
     </section>
     <nav class="nav" aria-label="Main navigation">
-      <button data-view="practice" aria-current="page"><span>◉</span>Practice</button>
-      <button data-view="progress"><span>▥</span>Progress</button>
-      <button data-view="voices"><span>♫</span>Voice</button>
-      <button data-view="settings"><span>⚙</span>Settings</button>
+      <div class="navLabel" aria-hidden="true">Workspace</div>
+      <button data-view="practice" aria-current="page"><svg aria-hidden="true"><use href="#i-practice"/></svg>Practice</button>
+      <button data-view="progress"><svg aria-hidden="true"><use href="#i-progress"/></svg>Progress</button>
+      <button data-view="voices"><svg aria-hidden="true"><use href="#i-voice"/></svg>Voice</button>
+      <button data-view="settings"><svg aria-hidden="true"><use href="#i-settings"/></svg>Settings</button>
+      <div class="navNote" aria-hidden="true">Free learning · No account needed</div>
     </nav>
   </main>
 </body>
