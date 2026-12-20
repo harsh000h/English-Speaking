@@ -1,24 +1,33 @@
 # English Speaking
 
-Free open-source English speaking practice app.
+A free English speaking practice app with guided conversations, repeat-after-me exercises, a starting-level test, and local progress.
 
-The application files are inside the `English-speaking` folder.
+## Run locally
 
-Main app:
+Install Node.js 18 or newer, then open a terminal in the `English-speaking` folder.
 
-[Open English Speaking app](./English-speaking/english-speaking-coach.html)
+```bash
+npm start
+```
 
-## Features
+Open http://localhost:3000. No API key is needed for free mode. Speech recognition availability depends on the browser and device. Microphone permission is required for speaking exercises.
 
-- Speaking practice
-- Level test
-- Daily 10-minute practice
-- Conversation topics
-- Voice personalities
-- Privacy controls
-- Local progress
-- Free browser mode
+## Check the app
 
-## Status
+```bash
+npm test
+npm run check
+```
 
-This project is under development.
+These checks validate the app files and JavaScript syntax. Speaking and audio playback also need a manual browser check.
+
+## Project files
+
+- [App](English-speaking/english-speaking-coach.html)
+- [App setup and features](English-speaking/README.md)
+- [Privacy policy](English-speaking/PRIVACY_POLICY.md)
+- [Publication checklist](English-speaking/PUBLICATION_CHECKLIST.md)
+
+## License
+
+[MIT](English-speaking/LICENSE).
