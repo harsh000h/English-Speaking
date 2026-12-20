@@ -13,8 +13,8 @@
 - Backend health and chat endpoint checks
 - Privacy policy draft
 
-## Required before public launch
-- Replace the privacy-policy contact placeholder
+## Launch verification and future work
+- Confirm the public project contact in the privacy policy is suitable
 - Test Chrome Android microphone permission
 - Test Samsung Internet and iOS Safari fallback behavior
 - Test an older Android phone and slow network
@@ -27,3 +27,8 @@
 - Run accessibility checks with large text and screen readers
 - Review AI provider terms, privacy, and regional requirements
 - Never commit API keys
+
+## Mobile test procedure
+
+On Chrome for Android, allow microphone access, complete a speaking prompt and a repeat exercise, then deny permission and retry. On iOS Safari and Samsung Internet, check whether speech recognition is available and verify the text and audio alternatives. Record device, browser version, result and any limitations. Also test offline launch after the first visit and with large text enabled. These device checks remain unverified until performed on hardware.
+

@@ -21,7 +21,8 @@ The app is an educational tool. Children should use it with a parent, teacher, o
 Users may use the free browser mode without an account, payment, or API key. Users may clear local data at any time.
 
 ## Contact
-Before public release, replace this section with the project maintainer's contact information.
+For project questions, [open a GitHub issue](https://github.com/harsh000h/English-Speaking/issues). Issues are public, so please do not include recordings or personal information.
 
 ## Changes
 This policy may be updated when new services or storage features are added. The update date will be changed above.
+
