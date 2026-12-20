@@ -2,6 +2,10 @@
 
 A free English speaking practice app with guided conversations, repeat-after-me exercises, a starting-level test, and local progress.
 
+## Try the web demo
+
+[Open English Speaking](https://harsh000h.github.io/English-Speaking/). The demo uses browser speech features and local progress. Optional server AI feedback and voices require the local server.
+
 ## Run locally
 
 Install Node.js 18 or newer, then open a terminal in the `English-speaking` folder.
@@ -31,3 +35,4 @@ These checks validate the app files and JavaScript syntax. Speaking and audio pl
 ## License
 
 [MIT](English-speaking/LICENSE).
+
