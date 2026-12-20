@@ -90,7 +90,7 @@ test('navigation headings and lesson assets are available', () => {
     assert.ok(html.includes('id="' + view + 'Heading"'));
   }
   assert.ok(html.includes('href="#workspace"'));
-  assert.ok(html.includes('src="./lessons.js"'));
+  assert.ok(html.includes('src="./lessons.js?v=6"'));
   assert.ok(fs.readFileSync(file('service-worker.js'), 'utf8').includes('./lessons.js'));
 });
 test('only local models are listed', () => {

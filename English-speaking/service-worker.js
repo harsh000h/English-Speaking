@@ -1,5 +1,5 @@
-const CACHE = 'english-speaking-studio-v6';
-const ASSETS = ['./index.html', './english-speaking-coach.html', './mobile.css', './lessons.js', './app.js', './manifest.json', './icon-192.png', './icon-512.png'];
+const CACHE = 'english-speaking-studio-v7';
+const ASSETS = ['./index.html', './english-speaking-coach.html', './mobile.css?v=6', './lessons.js?v=6', './app.js?v=6', './manifest.json', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ASSETS)).then(() => self.skipWaiting()));
 });
