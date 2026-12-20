@@ -1,28 +1,7 @@
-# English Speaking Privacy Policy
+# Privacy
 
-Last updated: 17 September 2026
+English Speaking stores practice counts, dates, preferences and phrases you choose to save in browser storage on your device. You can export or clear this data from Progress.
 
-## What English Speaking does
-English Speaking helps users practice spoken English through browser speech features, optional AI feedback, and text-to-speech.
+The app does not record or store audio. If you tap Speak or Repeat, your browser’s speech recognition provider may process audio online under its own terms. You can type instead. Speech playback uses voices provided by the browser or operating system.
 
-## Microphone
-The microphone is activated only after the user taps a speaking button. In free browser mode, audio is processed by the browser speech service and is not stored by this app.
-
-## Data stored locally
-The app may store practice preferences and progress in the browser's local storage. Users can export or delete this data from the Free mode & privacy section.
-
-## Optional AI services
-If an administrator configures an AI backend, spoken text may be sent to that service to generate feedback. AI API keys are kept on the server and are never placed in the browser. Audio is not intentionally stored by this app.
-
-## Children
-The app is an educational tool. Children should use it with a parent, teacher, or guardian's knowledge.
-
-## User choices
-Users may use the free browser mode without an account, payment, or API key. Users may clear local data at any time.
-
-## Contact
-For project questions, [open a GitHub issue](https://github.com/harsh000h/English-Speaking/issues). Issues are public, so please do not include recordings or personal information.
-
-## Changes
-This policy may be updated when new services or storage features are added. The update date will be changed above.
-
+The hosted app uses guided feedback and does not send answers to a paid AI service. If you choose a model when running the optional local server, the recent conversation and answer are sent to the Ollama service on that computer for feedback and a follow-up.

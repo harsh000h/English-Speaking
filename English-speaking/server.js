@@ -1,12 +1,71 @@
-const http=require('http'),fs=require('fs'),path=require('path');
-const PORT=process.env.PORT||3000;
-const key=process.env.OPENAI_API_KEY;
-const mime={'.html':'text/html','.js':'text/javascript','.json':'application/json','.png':'image/png','.svg':'image/svg+xml'};
-const server=http.createServer(async(req,res)=>{
- if(req.url==='/api/health'){return send(res,200,{ok:true,aiConfigured:!!key})}
- if(req.url==='/api/tts' && req.method==='POST'){
-  let body='';req.on('data',c=>body+=c);req.on('end',async()=>{try{const data=JSON.parse(body);if(!data.text)return send(res,400,{error:'text required'});if(!key)return send(res,200,{configured:false});const r=await fetch('https://api.openai.com/v1/audio/speech',{method:'POST',headers:{'Content-Type':'application/json',Authorization:`Bearer ${key}`},body:JSON.stringify({model:process.env.OPENAI_TTS_MODEL||'gpt-4o-mini-tts',voice:data.voice||'nova',input:data.text,instructions:data.instructions||'Speak like a natural human conversation partner. Use subtle emotion, realistic pauses, varied sentence rhythm, clear pronunciation, and a gentle conversational pace. Do not sound robotic or overly dramatic.'})});if(!r.ok)throw Error('TTS request failed');const audio=Buffer.from(await r.arrayBuffer()).toString('base64');send(res,200,{configured:true,audio:'data:audio/mpeg;base64,'+audio})}catch(e){send(res,500,{error:e.message})}});return}
- if(req.url==='/api/chat' && req.method==='POST'){
-  let body='';req.on('data',c=>body+=c);req.on('end',async()=>{try{const data=JSON.parse(body);if(!data.message)return send(res,400,{error:'message required'});if(!key)return send(res,200,{reply:'Great effort! I understood you. Try saying that once more in a complete sentence.',configured:false});const r=await fetch('https://api.openai.com/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json',Authorization:`Bearer ${key}`},body:JSON.stringify({model:process.env.OPENAI_MODEL||'gpt-4o-mini',temperature:.4,messages:[{role:'system',content:'You are a kind English speaking coach for a learner who understands English but struggles to speak. Reply in exactly this format: Encouragement: one short sentence. Correction: one important grammar or word correction, or say No correction needed. Natural sentence: one improved sentence. Fluency tip: one practical speaking tip. Do not correct every mistake. Keep the total under 80 words.'},{role:'user',content:data.message}]})});const j=await r.json();if(!r.ok)throw Error(j.error?.message||'AI request failed');send(res,200,{reply:j.choices[0].message.content,configured:true})}catch(e){send(res,500,{error:e.message})}});return}
- let file=req.url==='/'?'/english-speaking-coach.html':req.url;let p=path.join(__dirname,file);if(!p.startsWith(__dirname)||!fs.existsSync(p))return send(res,404,{error:'not found'});res.writeHead(200,{'Content-Type':mime[path.extname(p)]||'text/plain'});fs.createReadStream(p).pipe(res);
-});function send(res,status,obj){res.writeHead(status,{'Content-Type':'application/json','Access-Control-Allow-Origin':'*'});res.end(JSON.stringify(obj))}server.listen(PORT,'0.0.0.0',()=>console.log(`SpeakEasy server running on ${PORT}`));
+const http = require('node:http');
+const fs = require('node:fs');
+const path = require('node:path');
+const files = {
+  '/': ['english-speaking-coach.html', 'text/html; charset=utf-8'],
+  '/english-speaking-coach.html': ['english-speaking-coach.html', 'text/html; charset=utf-8'],
+  '/mobile.css': ['mobile.css', 'text/css; charset=utf-8'],
+  '/app.js': ['app.js', 'text/javascript; charset=utf-8'],
+  '/service-worker.js': ['service-worker.js', 'text/javascript; charset=utf-8'],
+  '/manifest.json': ['manifest.json', 'application/manifest+json'],
+  '/icon-192.png': ['icon-192.png', 'image/png'],
+  '/icon-512.png': ['icon-512.png', 'image/png']
+};
+function localModels(models) {
+  return (Array.isArray(models) ? models : [])
+    .filter(m => m && typeof m.name === 'string' && !/cloud/i.test(m.name) && !m.remote_model && !m.remote_host)
+    .map(m => m.name);
+}
+const server = http.createServer((req, res) => {
+  if (req.url === '/api/models' && req.method === 'GET') {
+    fetch('http://127.0.0.1:11434/api/tags', { signal: AbortSignal.timeout(1800) })
+      .then(r => r.ok ? r.json() : { models: [] })
+      .then(j => reply(res, 200, { models: localModels(j.models) }))
+      .catch(() => reply(res, 200, { models: [] }));
+    return;
+  }
+  if (req.url === '/api/coach' && req.method === 'POST') {
+    let body = '';
+    req.on('data', chunk => { body += chunk; if (body.length > 60000) req.destroy(); });
+    req.on('end', async () => {
+      try {
+        const input = JSON.parse(body);
+        if (typeof input.answer !== 'string' || !input.answer.trim() || typeof input.model !== 'string') return reply(res, 400, { error: 'Answer and model required.' });
+        const tags = await fetch('http://127.0.0.1:11434/api/tags', { signal: AbortSignal.timeout(1800) }).then(r => r.json());
+        if (!localModels(tags.models).includes(input.model)) return reply(res, 400, { error: 'Local model unavailable.' });
+        const level = ['Beginner', 'Intermediate', 'Advanced'].includes(input.level) ? input.level : 'Intermediate';
+        const topic = ['daily', 'travel', 'interview', 'work', 'free'].includes(input.topic) ? input.topic : 'daily';
+        const history = Array.isArray(input.history) ? input.history.slice(-12)
+          .filter(m => m && ['user', 'assistant'].includes(m.role) && typeof m.content === 'string')
+          .map(m => ({ role: m.role, content: m.content.slice(0, 2000) })) : [];
+        const result = await fetch('http://127.0.0.1:11434/api/chat', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(180000),
+          body: JSON.stringify({ model: input.model, stream: false, format: 'json', messages: [
+            { role: 'system', content: 'You are a gentle, polite, slightly shy English tutor. Use natural Indian English where appropriate. The learner level is ' + level + ' and the topic is ' + topic + '. Return JSON with two strings, feedback and reply. Give one brief correction if useful, without inventing errors. Reply naturally with one short follow-up question.' },
+            ...history,
+            { role: 'user', content: input.answer.slice(0, 2000) }
+          ] })
+        });
+        if (!result.ok) throw Error('Model failed');
+        const content = (await result.json()).message?.content;
+        const resultText = JSON.parse(content);
+        if (typeof resultText.feedback !== 'string' || !resultText.feedback.trim() || typeof resultText.reply !== 'string' || !resultText.reply.trim()) throw Error('Invalid reply');
+        reply(res, 200, { feedback: resultText.feedback.slice(0, 2000), reply: resultText.reply.slice(0, 1000) });
+      } catch { reply(res, 502, { error: 'Local AI is unavailable. Guided practice is still available.' }); }
+    });
+    return;
+  }
+  const entry = files[new URL(req.url, 'http://localhost').pathname];
+  if (req.method !== 'GET' || !entry) { res.writeHead(404); return res.end('Not found'); }
+  fs.readFile(path.join(__dirname, entry[0]), (error, content) => {
+    if (error) { res.writeHead(500); return res.end('File unavailable'); }
+    res.writeHead(200, { 'Content-Type': entry[1] });
+    res.end(content);
+  });
+});
+function reply(res, status, value) {
+  res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8' });
+  res.end(JSON.stringify(value));
+}
+if (require.main === module) server.listen(Number(process.env.PORT) || 3000, '127.0.0.1', () => console.log('English Speaking is ready on http://localhost:' + server.address().port));
+module.exports = { server, localModels };

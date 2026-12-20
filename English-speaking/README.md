@@ -1,49 +1,41 @@
-# English Speaking
+# English Speaking Studio
 
-A free, beginner-friendly English speaking practice app. Practice conversation, pronunciation repetition, level assessment, and confidence-building exercises directly in the browser.
+English Speaking Studio combines the mobile practice experience from English Speaking with the conversation flow and local AI integration from English Coach.
 
-## Free-first promise
-English Speaking is designed to be usable without payment, an account, or an API key. The browser version uses device speech features and local progress storage.
+## Free practice
 
-Optional server AI integrations may be enabled by a maintainer, but they are not required for learners.
+Open the hosted page or run the app locally. Guided mode needs no account, paid API or subscription. It provides topic questions, gentle rule based feedback and suggested follow-ups. You can type or use the browser microphone when available.
 
-## Features
+The app includes repeat practice, a quick level check, voice and speed settings, progress counts and a phrase notebook. The app can cache its interface for offline use after an initial online visit. Browser speech recognition may still need internet access.
 
-- Beginner, Intermediate, and Advanced placement flow
-- Speaking and repeat-after-me practice
-- Daily 10-minute practice plan
-- Daily conversation, travel, interview, and workplace topics
-- Ava, Leo, Smriti, and Alex voice personalities
-- Speed and accent settings
-- Local progress and streak interface
-- Export and delete local data
-- PWA/offline shell
-- Optional AI feedback and neural text-to-speech backend
+## Run on a computer
 
-## Run locally
-
-Requirements: Node.js 18 or newer.
+Install Node.js 18 or newer. In this folder run
 
 ```bash
-node server.js
+npm start
 ```
 
-Open `http://localhost:3000`.
+Open `http://localhost:3000`. Run `npm test` for the automated checks. No dependencies need to be installed.
 
-No environment variables are required for free mode. Optional server AI configuration is documented in `.env.example`.
+## Optional local AI
 
-## Privacy
+Start Ollama on the same computer and download a local model. In Settings, select the model under Coach engine. The coach can give feedback and ask a follow-up based on the conversation. The app excludes models identified as cloud models from the selector.
 
-The free mode stores progress in the browser and does not intentionally save audio recordings. Read [PRIVACY_POLICY.md](PRIVACY_POLICY.md) before deploying publicly. Replace the contact placeholder before release.
+On a static GitHub Pages site, the app uses free guided mode. Local AI requires the Node server and Ollama on the same computer. A phone can use the hosted guided mode directly in its browser.
 
-## Project status
+## Mobile installation
 
-The browser/PWA prototype is working. Android packaging, production pronunciation scoring, cloud accounts, and notifications require separate integration and physical-device testing. See [PLAY_STORE_RELEASE.md](PLAY_STORE_RELEASE.md).
+Open the HTTPS hosted page in your phone browser. Use Add to Home Screen or Install App if your browser offers it. Speech support and available voices vary by device. Choose a voice under Voice and preview it. The default preference is a recognized feminine Indian English voice when available.
 
-## Contributing
+## Data
 
-Issues and pull requests are welcome. Please do not commit API keys, user recordings, passwords, or private data.
+Progress, preferences and saved phrases use browser storage. Export or clear them under Progress. Audio is not recorded by the app. A browser speech provider may process audio online. See [PRIVACY_POLICY.md](PRIVACY_POLICY.md).
+
+## Publishing
+
+The files use relative paths for GitHub Pages. Publish this folder as the app directory and keep the manifest, icons, stylesheet, script and service worker together. Increase the service worker cache version when changing the app shell.
 
 ## License
 
-MIT License. See [LICENSE](LICENSE).
+MIT. See [LICENSE](LICENSE).
