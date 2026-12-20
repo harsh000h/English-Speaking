@@ -5,7 +5,8 @@
   "description": "Free open-source English speaking practice app",
   "scripts": {
     "start": "node server.js",
-    "check": "node --check server.js"
+    "check": "node --check server.js && node --check service-worker.js && node --test app.test.js",
+    "test": "node --test app.test.js"
   },
   "license": "MIT"
 }
