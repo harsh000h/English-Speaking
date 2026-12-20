@@ -1,38 +1,33 @@
-# English Speaking
+# English Speaking Studio
 
-A free English speaking practice app with guided conversations, repeat-after-me exercises, a starting-level test, and local progress.
+A free, mobile-friendly English practice app combining guided speaking exercises and coaching tools.
 
-## Try the web demo
+[Open English Speaking Studio](https://harsh000h.github.io/English-Speaking/)
 
-[Open English Speaking](https://harsh000h.github.io/English-Speaking/). The demo uses browser speech features and local progress. Optional server AI feedback and voices require the local server.
+## Practice
+
+Choose daily life, travel, interviews, workplace or free conversation. Listen to prompts, speak or type an answer, review gentle feedback, and repeat phrases. Track your daily goal and progress on your device. Choose a feminine voice where your device provides one, with Indian English preference when available.
+
+The hosted app offers free guided feedback. Speech recognition and voices depend on your browser and device. Install from your browser’s menu when supported. The app can work offline after its first successful load, although speech services may require a connection.
 
 ## Run locally
 
-Install Node.js 18 or newer, then open a terminal in the `English-speaking` folder.
+Install Node.js 18 or newer, then run the following in the `English-speaking` folder.
 
 ```bash
 npm start
 ```
 
-Open http://localhost:3000. No API key is needed for free mode. Speech recognition availability depends on the browser and device. Microphone permission is required for speaking exercises.
+Open http://localhost:3000. Optional AI conversation requires a locally installed Ollama model. No paid API key is required.
 
 ## Check the app
 
 ```bash
-npm test
 npm run check
 ```
 
-These checks validate the app files and JavaScript syntax. Speaking and audio playback also need a manual browser check.
-
 ## Project files
 
-- [App](English-speaking/english-speaking-coach.html)
 - [App setup and features](English-speaking/README.md)
 - [Privacy policy](English-speaking/PRIVACY_POLICY.md)
-- [Publication checklist](English-speaking/PUBLICATION_CHECKLIST.md)
-
-## License
-
-[MIT](English-speaking/LICENSE).
-
+- [MIT license](English-speaking/LICENSE)
